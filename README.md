@@ -209,20 +209,76 @@ A test cookie with `isAdmin: true` opens the dashboard; `isAdmin: false` shows t
 
 ---
 
-## Deployment
+## Deploying on Vercel
 
-1. Deploy the `website/` directory to any Node host that supports Next.js 16 (Vercel, Netlify, a Node server, Docker, …).
-2. Set all environment variables from the table above in the host's dashboard. Use the **same** `DISCORD_CLIENT_SECRET` and `SESSION_SECRET` across instances.
-3. Set `APP_URL=https://www.superclient.org` and make sure `https://www.superclient.org/api/auth/callback/discord` is listed in the Discord Developer Portal redirect URIs.
-4. Build with `npm run build`, start with `npm run start` (defaults to port 3000).
-5. Visit `https://www.superclient.org/admin` while signed out → should redirect to `/login?next=/admin`; sign in with a Discord account holding an admin role → dashboard. A regular account → access denied.
+The repo root **is** the Next.js app — no monorepo/subdirectory configuration needed. Vercel auto-detects Next.js 16, uses `npm install` + `npm run build`, and `package.json` pins Node `22.x`.
 
-Notes:
+### 1. Import the project
 
-- The site is rendered dynamically because the header reads the session cookie; no special caching config is required.
-- `APP_URL` should be the canonical `https://www.` origin so the OAuth redirect URI matches what's registered at Discord. If you serve the apex domain, either redirect it to `www` at your host/proxy or register the apex callback as well and set `APP_URL` accordingly (only one `APP_URL` is active at a time).
-- If you terminate TLS at a proxy, make sure `X-Forwarded-Proto` is passed through so cookies are marked `Secure` correctly.
-- The admin dashboard shows a non-secret configuration health check (which settings are present, mapped role count, callback URL) — never the secret values.
+1. Go to [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → `superclient-official/website`.
+2. Leave the defaults: Framework Preset **Next.js**, Root Directory `./`, Build Command `next build`, Install Command `npm install`.
+3. Open **Environment Variables** before the first deploy and add the variables below.
+
+### 2. Environment variables
+
+Add each one to **Production** (and **Preview** if you want preview builds to render the same, though OAuth login on preview URLs won't work — see notes).
+
+| Name | Value | Environments |
+| --- | --- | --- |
+| `APP_URL` | `https://www.superclient.org` | Production |
+| `DISCORD_CLIENT_ID` | from the Discord Developer Portal → OAuth2 | Production, Preview |
+| `DISCORD_CLIENT_SECRET` | from the Discord Developer Portal → OAuth2 | Production, Preview |
+| `DISCORD_GUILD_ID` | SuperClient server ID (Developer Mode → Copy Server ID) | Production, Preview |
+| `DISCORD_ADMIN_ROLE_IDS` | comma-separated admin role IDs, e.g. `111…,222…` | Production, Preview |
+| `DISCORD_ADMIN_ROLE_LABEL` | `SuperClient Admin` (optional) | Production, Preview |
+| `SESSION_SECRET` | output of `openssl rand -base64 48` (≥ 32 chars) | Production, Preview |
+
+Generate the secret in PowerShell if you don't have OpenSSL:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+```
+
+Use the **same** `SESSION_SECRET` for Preview and Production only if you want a preview session cookie to stay valid on production; otherwise keep them separate. Changing `SESSION_SECRET` later signs everyone out immediately.
+
+Set `APP_URL` for **Production** only. Preview deployments should either leave it unset (the app then uses the deployment's own origin) or they'll redirect OAuth callbacks to production.
+
+### 3. Domains
+
+In the Vercel project → **Settings → Domains**, add both `superclient.org` and `www.superclient.org`, and make **`www.superclient.org` the primary/production domain** so Vercel redirects the apex to `www`. That keeps the OAuth callback on one canonical origin: `https://www.superclient.org/api/auth/callback/discord`.
+
+Make sure that exact callback is listed in the Discord Developer Portal → OAuth2 → Redirects (alongside `http://localhost:3000/api/auth/callback/discord`). Point the domain's DNS at Vercel as instructed there (apex `A` record / `www` `CNAME`, or Vercel nameservers).
+
+### 4. CLI alternative (optional)
+
+```bash
+npm i -g vercel
+vercel link                       # link this folder to the Vercel project
+vercel env add SESSION_SECRET production   # repeat for each variable
+vercel --prod                     # build + deploy to production
+```
+
+Or simply push to `main` once the project is connected — every push to `main` deploys to production, other branches/PRs get preview URLs.
+
+### 5. Post-deploy checklist
+
+- [ ] `https://www.superclient.org` loads over HTTPS; `https://superclient.org` redirects to `www`.
+- [ ] Signed out, `https://www.superclient.org/admin` redirects to `/login?next=/admin`.
+- [ ] Discord login with an admin-role account lands on the `/admin` dashboard; the dashboard's **Auth health check** shows all five checks green and the callback URL `https://www.superclient.org/api/auth/callback/discord`.
+- [ ] Discord login with a non-admin account shows the access-denied page and no **Admin panel** link in the header menu.
+- [ ] Sign out clears the session and the header returns to **Login with Discord**.
+- [ ] `https://www.superclient.org/robots.txt` and `/sitemap.xml` resolve and point at `www.superclient.org`.
+
+### Vercel notes
+
+- **Preview logins:** Discord only allows exact redirect URIs, so OAuth sign-in is only wired for production (`www`) and localhost. On `*.vercel.app` preview URLs, clicking *Continue with Discord* will fail at Discord's token exchange and show the generic "Discord couldn't complete the sign-in" message. To test login on a preview, register that stable preview alias URL at Discord and set `APP_URL` to it for the Preview environment.
+- **Deployment protection:** don't enable Vercel Authentication / Password Protection on Production (or the OAuth callback will be gated by Vercel's login). Standard protection on preview deployments is fine.
+- **No database / no cron / no special functions config** — everything runs in the default serverless functions. The home page is dynamic because the header reads the session cookie; that's expected, no caching setup needed.
+- **Region:** any default region works; auth only talks to `discord.com` from the serverless function.
+- **Secrets stay server-side:** only `DISCORD_*` and `SESSION_SECRET` are read in server code; nothing is exposed as `NEXT_PUBLIC_*`. The dashboard health check only reports whether settings are present, never their values.
+- **Rotating `SESSION_SECRET`** in Vercel env vars and redeploying revokes every active admin session immediately.
+
+The app also runs on any other Node host that supports Next.js 16 (`npm run build` then `npm run start`); if TLS is terminated at a proxy, make sure `X-Forwarded-Proto` is passed through so cookies are marked `Secure`.
 
 ---
 
