@@ -1,0 +1,236 @@
+# SuperClient — website
+
+The official marketing site and admin portal for **SuperClient**, a game client for **Minecraft** and **Roblox**.
+
+> SuperClient is a game client — **not a server host**. The site says so explicitly in the hero, a host callout strip, the platform section, the FAQ, the docs, the legal pages and the footer.
+
+Live target: `https://www.superclient.org` · Admin area: `https://www.superclient.org/admin`
+
+---
+
+## What's in here
+
+- **Marketing home page** — hero with animated emblem, host callout, feature grid, interactive client showcase, filterable/searchable catalog of all 35 real modules, Minecraft + Roblox platform cards, FAQ, rotating-word CTA.
+- **Interactive client showcase** — three tabs:
+  - *Client menu*: clickable mock of the in-game overlay (tabs, search, toggleable module rows, settings).
+  - *Visual overlay*: hand-drawn SVG preview of ESP boxes, tracers, nametags and HUD.
+  - *Discord presence*: preview of the Rich Presence card.
+- **Module catalog** — all 35 modules with their real descriptions, filterable by category (Movement 15, Combat 1, Visual 5, Utility 14) and searchable by name/description.
+- **Documentation** (`/docs`) — overlay, modules, settings, Discord presence, add-on API, admin login.
+- **Discord OAuth login** — custom OAuth 2 flow, no NextAuth. "Login with Discord" in the header, profile dropdown with avatar/username after sign-in, sign out, and role-gated access to `/admin`.
+- **Admin area** (`/admin`) — only for members of the configured SuperClient Discord server holding at least one configured admin role. Everyone else gets a clear access-denied page.
+- **Legal pages** — `/privacy`, `/terms`, custom 404.
+
+Branding is taken from the plugin: `#050510` background, `#0d0d2e` topbar, `#1a1aff` blue borders, `#4fc3f7` cyan accents, `#cc0000` / `#ff1744` red accents, the SC logo, `v1.1.1`, Fabric `1.21.11`, default GUI key `Right Shift`, and the site/Discord/GitHub links.
+
+---
+
+## Tech stack
+
+| Piece | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19, TypeScript 5.9 |
+| Styling | Tailwind CSS v4 utilities + custom design system in `app/globals.css` |
+| Icons | `lucide-react` + a local Discord icon |
+| Fonts | Fontsource variable fonts (Inter, Space Grotesk, JetBrains Mono) — bundled locally, no Google Fonts request at runtime |
+| Auth | Custom Discord OAuth + HMAC-SHA256 signed HTTP-only cookie (Node `crypto`) |
+| Tests | `node:test` via `tsx` |
+
+No database, no ORM, no session store: the session is a signed cookie, so deployment is a single Next.js app with environment variables.
+
+---
+
+## Quick start
+
+```bash
+npm install
+cp .env.example .env.local   # then fill it in (see below)
+npm run dev                  # http://localhost:3000
+```
+
+Other scripts:
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run test        # unit tests for auth/session logic
+npm run build       # production build
+npm run start       # serve the production build
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env.local`.
+
+---
+
+## Discord OAuth setup
+
+### 1. Create the Discord application
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** (e.g. "SuperClient Website").
+2. Under **OAuth2**, copy the **Client ID** and **Client Secret** (reset the secret if you don't have it).
+3. Under **OAuth2 → Redirects**, add both:
+   - `http://localhost:3000/api/auth/callback/discord`
+   - `https://www.superclient.org/api/auth/callback/discord`
+
+   The production entry must match `APP_URL` exactly (scheme, host and path). The app requests these scopes:
+   - `identify` — username, display name, avatar
+   - `guilds.members.read` — the signing-in user's roles in the one configured server
+
+   No bot user is needed; the user's own OAuth grant lets the site read their member record.
+
+### 2. Collect the server and role IDs
+
+In the Discord desktop app: **User Settings → Advanced → Developer Mode** on. Then right-click the SuperClient server → **Copy Server ID**, and right-click each admin role → **Copy Role ID**.
+
+> The role check uses the member's role list returned by Discord. The `@everyone` role (same ID as the server) is included in that list, so never put the server ID in `DISCORD_ADMIN_ROLE_IDS`.
+
+### 3. Environment variables
+
+Copy `.env.example` to `.env.local` and fill in:
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `APP_URL` | Production: yes | Public origin without trailing slash, e.g. `https://www.superclient.org`. Builds the OAuth redirect URI and post-login redirects. Falls back to the request origin when unset. |
+| `DISCORD_CLIENT_ID` | Yes | OAuth2 client ID. |
+| `DISCORD_CLIENT_SECRET` | Yes | OAuth2 client secret. |
+| `DISCORD_GUILD_ID` | Yes | SuperClient Discord server ID. |
+| `DISCORD_ADMIN_ROLE_IDS` | Yes | Comma-separated admin role IDs. Access requires **at least one** of them. |
+| `DISCORD_ADMIN_ROLE_LABEL` | No | Display name for the role in the UI. Default `SuperClient Admin`. |
+| `SESSION_SECRET` | Yes | ≥ 32 characters. Sign cookie values with `openssl rand -base64 48`. |
+
+Fallbacks accepted for convenience: `AUTH_SECRET` instead of `SESSION_SECRET`, and singular `DISCORD_ADMIN_ROLE_ID` instead of `DISCORD_ADMIN_ROLE_IDS`.
+
+**Fails closed:** if the OAuth settings, server ID, role list or a ≥ 32-char session secret is missing, signing in redirects back to `/login?error=config` and no new session is issued.
+
+---
+
+## How the login works
+
+```
+Browser                Next.js site                       Discord
+   │  GET /api/auth/login?next=/admin
+   │─────────────────────────▶│
+   │                          │ random state; set sc_oauth_state + sc_oauth_next (10 min, HTTP-only, path /api/auth)
+   │◀── 307 to discord.com/oauth2/authorize ──│
+   │───────────────────────────────────────────────────────────▶│
+   │◀── 302 /api/auth/callback/discord?code=…&state=… ──────────│
+   │                          │ verify state === sc_oauth_state
+   │                          │ POST /api/oauth2/token  (code → access token)
+   │                          │ GET  /users/@me         (profile)
+   │                          │ GET  /users/@me/guilds/{guildId}/member (roles; 403/404 = no roles)
+   │                          │ isAdmin = hasAdminRole(roles, DISCORD_ADMIN_ROLE_IDS)
+   │                          │ set sc_session (HMAC signed, HTTP-only, 7 days); clear OAuth cookies
+   │◀── 307 to `next` (default /admin) ──│
+```
+
+- **Everyone can sign in** with Discord; a non-admin lands on `/admin` and sees an access-denied page rather than a broken redirect. `/admin` itself redirects unauthenticated visitors to `/login?next=/admin`.
+- **Session contents** (`sc_session`): Discord ID, username, global name, avatar hash, `inGuild`, `isAdmin`, issued-at and expiry. Signed with HMAC-SHA256, readable but tamper-evident. It never contains the Discord access token, client secret or role IDs.
+- **Same-origin only redirects:** the `next` target goes through `safeNextPath` (rejects absolute URLs, protocol-relative `//`, backslashes, control characters and over-long values).
+- **Cookies:** `HttpOnly`, `SameSite=Lax`, and `Secure` whenever `APP_URL` is HTTPS (or the request itself is HTTPS when `APP_URL` is unset). `sc_oauth_state` / `sc_oauth_next` live under `/api/auth` only.
+- **Sign out** is a `POST /api/auth/logout` that clears the cookie and redirects home (or a safe `next`, e.g. `/login`).
+
+### Role gating notes
+
+- Roles are read **at sign-in only**. Removing someone's Discord role doesn't revoke an existing session; it expires within 7 days (or sooner if they sign out).
+- To revoke **every** active session immediately, rotate `SESSION_SECRET`.
+- A `403`/`404` from the guild member endpoint (user not in the server, or the OAuth grant was removed) is treated as "no roles", not as an error.
+- `DISCORD_ADMIN_ROLE_IDS` is a list, so you can map several roles (e.g. Owner, Admin, Moderator) to the admin area.
+
+### Error codes on `/login`
+
+`config` (missing env), `cancelled` (user pressed Cancel / access denied at Discord), `state` (missing code, forged or expired state), `discord` (token exchange, profile or member lookup failed unexpectedly).
+
+---
+
+## Project structure
+
+```
+website/
+├─ app/
+│  ├─ layout.tsx                 # metadata, fonts, header + footer; reads the session cookie
+│  ├─ page.tsx                   # home page
+│  ├─ globals.css                # design system + component styles + animations
+│  ├─ login/page.tsx             # Discord sign-in card, error states, signed-in status
+│  ├─ admin/page.tsx             # dashboard (admins) / access denied (everyone else)
+│  ├─ docs/page.tsx              # documentation
+│  ├─ privacy/page.tsx           # privacy policy
+│  ├─ terms/page.tsx             # terms of service
+│  ├─ not-found.tsx              # 404
+│  ├─ icon.png, apple-icon.png, opengraph-image.png
+│  └─ api/auth/
+│     ├─ login/route.ts          # builds the Discord authorize redirect + state cookie
+│     ├─ callback/discord/route.ts # token exchange, role check, session cookie
+│     └─ logout/route.ts         # POST: clears the session
+├─ components/
+│  ├─ site-header.tsx            # auth-aware header, account menu, mobile menu
+│  ├─ site-footer.tsx
+│  ├─ client-showcase.tsx        # tabs + interactive client window mock
+│  ├─ esp-preview.tsx            # SVG visual overlay preview
+│  ├─ presence-preview.tsx       # Discord Rich Presence card
+│  ├─ module-catalog.tsx         # filterable/searchable module grid
+│  ├─ rotating-word.tsx
+│  └─ icons.tsx
+├─ lib/
+│  ├─ content.ts                 # site constants, 35 modules, FAQs, stats
+│  ├─ session.ts                 # signed token create/verify, safeNextPath, cookie names
+│  ├─ auth-config.ts             # env parsing + validation (missing-env reporting)
+│  ├─ discord.ts                 # authorize URL, code exchange, profile/member/role helpers
+│  ├─ auth.ts                    # getSession, origin/cookie helpers (server-only)
+│  └─ user.ts                    # client-safe display name / avatar helpers
+├─ tests/                        # node:test suites for session, config and Discord helpers
+├─ scripts/make-test-session.mts # local QA helper: prints a signed sc_session token
+├─ public/                       # logo.png, icon-512.png, og.png
+├─ next.config.ts                # security headers, no x-powered-by
+└─ .env.example
+```
+
+`lib/content.ts` is the single source of truth for module names/descriptions, counts, stats, FAQ copy and site links. Update it there and the home page, docs and admin catalog all follow.
+
+---
+
+## Testing
+
+`npm test` runs unit tests that don't need network or a browser:
+
+- `tests/session.test.ts` — token round-trip, default 7-day expiry, tampered payload, wrong secret, expired token, malformed signed payload, `safeNextPath` cases.
+- `tests/auth-config.test.ts` — missing env reporting, URL normalization, fail-closed role/secret handling, fallbacks.
+- `tests/discord.test.ts` — authorize URL (scopes, state, `prompt=consent`), code exchange, token-exchange failure, profile + role parsing, 403/404 treated as no membership, `hasAdminRole`.
+
+Real Discord OAuth needs your own Discord app credentials. To exercise the UI without them, set dummy env values and sign a test cookie with your `SESSION_SECRET`:
+
+```bash
+node --import tsx scripts/make-test-session.mts           # admin session token
+node --import tsx scripts/make-test-session.mts --user    # non-admin session token
+```
+
+The helper reads `SESSION_SECRET` from the environment or `.env.local` (or pass `--secret <value>` / `--username <name>` / `--days <n>`) and prints the token to stdout. Set it as the `sc_session` cookie for `localhost:3000`.
+
+A test cookie with `isAdmin: true` opens the dashboard; `isAdmin: false` shows the access-denied page; no cookie redirects `/admin` to `/login?next=/admin`.
+
+---
+
+## Deployment
+
+1. Deploy the `website/` directory to any Node host that supports Next.js 16 (Vercel, Netlify, a Node server, Docker, …).
+2. Set all environment variables from the table above in the host's dashboard. Use the **same** `DISCORD_CLIENT_SECRET` and `SESSION_SECRET` across instances.
+3. Set `APP_URL=https://www.superclient.org` and make sure `https://www.superclient.org/api/auth/callback/discord` is listed in the Discord Developer Portal redirect URIs.
+4. Build with `npm run build`, start with `npm run start` (defaults to port 3000).
+5. Visit `https://www.superclient.org/admin` while signed out → should redirect to `/login?next=/admin`; sign in with a Discord account holding an admin role → dashboard. A regular account → access denied.
+
+Notes:
+
+- The site is rendered dynamically because the header reads the session cookie; no special caching config is required.
+- `APP_URL` should be the canonical `https://www.` origin so the OAuth redirect URI matches what's registered at Discord. If you serve the apex domain, either redirect it to `www` at your host/proxy or register the apex callback as well and set `APP_URL` accordingly (only one `APP_URL` is active at a time).
+- If you terminate TLS at a proxy, make sure `X-Forwarded-Proto` is passed through so cookies are marked `Secure` correctly.
+- The admin dashboard shows a non-secret configuration health check (which settings are present, mapped role count, callback URL) — never the secret values.
+
+---
+
+## Content & assets
+
+- Module list and counts (Movement 15, Combat 1, Visual 5, Utility 14) come from the plugin source in the parent repo; Minecraft build `v1.1.1` on Fabric `1.21.11`, default GUI key `Right Shift`.
+- Roblox copy is intentionally general — the Roblox build is distributed through Discord.
+- Logo, icons and the Open Graph image (`1200×630`) were derived from the plugin's logo and live in `public/` and `app/`.
+- Site links: `https://superclient.org`, `https://discord.gg/superclient`, `https://github.com/superclient-official`.
+
+SuperClient is not affiliated with Mojang Studios, Microsoft, Roblox Corporation or Discord Inc.
