@@ -211,7 +211,7 @@ A test cookie with `isAdmin: true` opens the dashboard; `isAdmin: false` shows t
 
 ## Deploying on Vercel
 
-The repo root **is** the Next.js app — no monorepo/subdirectory configuration needed. Vercel auto-detects Next.js 16, uses `npm install` + `npm run build`, and `package.json` pins Node `22.x`.
+The repo root **is** the Next.js app — no monorepo/subdirectory configuration needed. Vercel auto-detects Next.js 16, uses `npm install` + `npm run build`, and `package.json` pins Node `22.x` — the oldest version Vercel currently offers (Vercel supports 22.x, 24.x and 26.x; Node 20 is no longer available there, and Next.js 16 requires Node ≥ 20.9).
 
 ### 1. Import the project
 
