@@ -266,6 +266,7 @@ Or simply push to `main` once the project is connected — every push to `main` 
 - [ ] Signed out, `https://www.superclient.org/admin` redirects to `/login?next=/admin`, while no public page, `robots.txt` or the sitemap mentions `/admin` or `/login`.
 - [ ] Discord login with an admin-role account lands on the `/admin` dashboard; the dashboard's **Auth health check** shows all five checks green and the callback URL `https://www.superclient.org/api/auth/callback/discord`.
 - [ ] Discord login with a non-admin account shows the access-denied page; the header account menu shows only the profile, Home and Sign out.
+- [ ] Discord login with an admin-role account shows an **Admin panel** link in the header account menu and an **Open admin panel** button in the mobile menu.
 - [ ] Sign out clears the session and the header returns to **Login with Discord**.
 - [ ] `https://www.superclient.org/robots.txt` and `/sitemap.xml` resolve and point at `www.superclient.org`.
 

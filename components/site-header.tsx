@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Home, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, Home, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { navLinks } from "@/lib/content";
 import type { Session } from "@/lib/session";
 import { discordAvatarUrl, displayName } from "@/lib/user";
@@ -155,6 +155,12 @@ export function SiteHeader({ session }: SiteHeaderProps) {
                   </div>
 
                   <div className="p-1.5">
+                    {session.isAdmin ? (
+                      <Link href="/admin" className="menu-item" role="menuitem" onClick={() => setAccountOpen(false)}>
+                        <LayoutDashboard size={16} aria-hidden="true" />
+                        Admin panel
+                      </Link>
+                    ) : null}
                     <Link href="/" className="menu-item" role="menuitem" onClick={() => setAccountOpen(false)}>
                       <Home size={16} aria-hidden="true" />
                       Home
@@ -219,6 +225,12 @@ export function SiteHeader({ session }: SiteHeaderProps) {
                   </div>
                 </div>
                 <div className="mt-4 grid gap-2">
+                  {session.isAdmin ? (
+                    <Link href="/admin" className="btn btn-primary w-full" onClick={closeMobile}>
+                      <LayoutDashboard size={16} aria-hidden="true" />
+                      Open admin panel
+                    </Link>
+                  ) : null}
                   <Link href="/" className="btn btn-ghost w-full" onClick={closeMobile}>
                     <Home size={16} aria-hidden="true" />
                     Home
