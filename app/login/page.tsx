@@ -59,10 +59,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                   Super<span className="text-[#4fc3f7]">Client</span>
                 </span>
               </Link>
-              <span className="pill mt-5">
-                <ShieldCheck size={13} aria-hidden="true" />
-                Authorized access
-              </span>
             </div>
 
             {session ? (

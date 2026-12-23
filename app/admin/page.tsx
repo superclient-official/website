@@ -79,11 +79,7 @@ function AccessDenied({ session, roleLabel }: { session: Session; roleLabel: str
               <span className="icon-tile icon-tile-red h-14 w-14 rounded-2xl">
                 <ShieldAlert size={26} aria-hidden="true" />
               </span>
-              <span className="pill mt-5 border-[rgba(255,23,68,0.28)] text-[#ff9caf]">
-                <span className="status-dot status-dot-red" aria-hidden="true" />
-                403 · Access denied
-              </span>
-              <h1 className="mt-5 font-display text-[clamp(2rem,4.4vw,2.7rem)] font-bold leading-[1.04] text-white">
+<h1 className="mt-5 font-display text-[clamp(2rem,4.4vw,2.7rem)] font-bold leading-[1.04] text-white">
                 This area is for admins.
               </h1>
               <p className="mt-3 max-w-md text-[0.94rem] leading-[1.75] text-[#9aa8c5]">
@@ -267,10 +263,6 @@ function AdminDashboard({ session, authState }: { session: Session; authState: A
             <header id="overview" className="scroll-mt-28">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="eyebrow">Admin control room</span>
-                <span className="pill border-[rgba(43,213,118,0.3)] text-[#8beeb6]">
-                  <span className="status-dot" aria-hidden="true" />
-                  Access verified
-                </span>
               </div>
               <h1 className="mt-4 font-display text-[clamp(2.1rem,4.6vw,3.3rem)] font-bold leading-[1.03] tracking-[-0.04em] text-white">
                 Welcome back, <span className="text-gradient">{name}.</span>

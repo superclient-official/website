@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { DiscordIcon } from "@/components/icons";
 import { categoryCounts, categoryOrder, modules, site } from "@/lib/content";
 
@@ -50,11 +50,7 @@ export default function DocsPage() {
         />
         <div className="container-x relative">
           <div className="max-w-3xl">
-            <span className="pill">
-              <BookOpen size={14} aria-hidden="true" />
-              Docs · SuperClient v{site.version}
-            </span>
-            <h1 className="mt-5 font-display text-[clamp(2.5rem,5.6vw,4.2rem)] font-bold leading-[1.02] tracking-[-0.045em] text-white">
+<h1 className="font-display text-[clamp(2.5rem,5.6vw,4.2rem)] font-bold leading-[1.02] tracking-[-0.045em] text-white">
               SuperClient <span className="text-gradient">documentation.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-[1.02rem] leading-[1.8] text-[#9fadca]">

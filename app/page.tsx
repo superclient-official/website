@@ -88,21 +88,7 @@ export default function HomePage() {
         <div className="container-x">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-6">
             <div className="relative z-10">
-              <div className="pill animate-rise flex-wrap justify-center">
-                <span className="flex items-center gap-2 whitespace-nowrap">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="ping-soft absolute inline-flex h-full w-full rounded-full bg-[#4fc3f7]" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4fc3f7]" />
-                  </span>
-                  Minecraft client
-                </span>
-                <span className="whitespace-nowrap">
-                  <span className="text-[#5f6d8c]">/</span>{" "}
-                  <span className="text-[#bfeaff]">35 modules</span>
-                </span>
-              </div>
-
-              <h1 className="hero-title animate-rise delay-1">
+              <h1 className="hero-title animate-rise">
                 A Minecraft client that <span className="text-gradient">actually hits.</span>
               </h1>
 
@@ -272,10 +258,6 @@ export default function HomePage() {
                 <span className="icon-tile">
                   <Blocks size={22} aria-hidden="true" />
                 </span>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <span className="pill">Fabric client</span>
-                  <span className="pill">{site.minecraftVersion}</span>
-                </div>
               </div>
               <div>
                 <h3 className="font-display text-[1.85rem] font-bold text-white">Minecraft</h3>
@@ -323,10 +305,6 @@ export default function HomePage() {
                 <span className="icon-tile icon-tile-red">
                   <Gamepad2 size={22} aria-hidden="true" />
                 </span>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <span className="pill">In development</span>
-                  <span className="pill">Not released yet</span>
-                </div>
               </div>
               <div>
                 <h3 className="font-display text-[1.85rem] font-bold text-white">Roblox</h3>
