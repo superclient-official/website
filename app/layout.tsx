@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "SuperClient — Minecraft & Roblox game client. Not a server host.",
+        alt: "SuperClient — Minecraft & Roblox game client.",
       },
     ],
   },

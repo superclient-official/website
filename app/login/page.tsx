@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, LayoutDashboard, LogOut, ServerOff, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LayoutDashboard, LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
 import { DiscordIcon } from "@/components/icons";
 import { getAuthState, getSession } from "@/lib/auth";
 import { site } from "@/lib/content";
@@ -135,8 +135,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     Back to superclient.org
                   </Link>
                   <p className="font-mono text-[0.64rem] uppercase tracking-[0.12em] text-[#6d7b99]">
-                    <ServerOff size={12} aria-hidden="true" className="mr-1.5 inline" />
-                    Game client · Not a server host
+                    Minecraft + Roblox game client
                   </p>
                 </div>
               </>

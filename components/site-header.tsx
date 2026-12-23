@@ -279,7 +279,7 @@ export function SiteHeader({ session }: SiteHeaderProps) {
           </div>
 
           <p className="mt-6 text-center font-mono text-[0.66rem] uppercase tracking-[0.14em] text-[#6f7d9b]">
-            Game client · Not a server host
+            Minecraft &amp; Roblox · Game client
           </p>
         </div>
       ) : null}

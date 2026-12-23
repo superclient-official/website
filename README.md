@@ -2,7 +2,7 @@
 
 The official marketing site and admin portal for **SuperClient**, a game client for **Minecraft** and **Roblox**.
 
-> SuperClient is a game client — **not a server host**. The site says so explicitly in the hero, a host callout strip, the platform section, the FAQ, the docs, the legal pages and the footer.
+> SuperClient is a fast, free **game client** for Minecraft and Roblox — 35 toggleable modules, a clean in-game overlay and Discord presence, run alongside the games you already play.
 
 Live target: `https://www.superclient.org` · Admin area: `https://www.superclient.org/admin`
 
@@ -10,7 +10,7 @@ Live target: `https://www.superclient.org` · Admin area: `https://www.superclie
 
 ## What's in here
 
-- **Marketing home page** — hero with animated emblem, host callout, feature grid, interactive client showcase, filterable/searchable catalog of all 35 real modules, Minecraft + Roblox platform cards, FAQ, rotating-word CTA.
+- **Marketing home page** — hero with an interactive 3D ASCII SuperClient logo you can drag to rotate (arrow keys work too), feature grid, interactive client showcase, filterable/searchable catalog of all 35 real modules, Minecraft + Roblox platform cards, FAQ, rotating-word CTA.
 - **Interactive client showcase** — three tabs:
   - *Client menu*: clickable mock of the in-game overlay (tabs, search, toggleable module rows, settings).
   - *Visual overlay*: hand-drawn SVG preview of ESP boxes, tracers, nametags and HUD.
@@ -216,7 +216,7 @@ The repo root **is** the Next.js app — no monorepo/subdirectory configuration 
 ### 1. Import the project
 
 1. Go to [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → `superclient-official/website`.
-2. Leave the defaults: Framework Preset **Next.js**, Root Directory `./`, Build Command `next build`, Install Command `npm install`.
+2. Leave the defaults: Framework Preset **Next.js**, Root Directory `./`, Build Command `next build`, Install Command `npm install`. The checked-in `vercel.json` forces these too (`framework: nextjs`, `buildCommand: next build`), so the project is configured correctly even if the dashboard was set up differently. **Do not** pick the "Other" framework preset — under "Other", Vercel treats the deployment as static and only serves `public/`.
 3. Open **Environment Variables** before the first deploy and add the variables below.
 
 ### 2. Environment variables
@@ -268,6 +268,15 @@ Or simply push to `main` once the project is connected — every push to `main` 
 - [ ] Discord login with a non-admin account shows the access-denied page and no **Admin panel** link in the header menu.
 - [ ] Sign out clears the session and the header returns to **Login with Discord**.
 - [ ] `https://www.superclient.org/robots.txt` and `/sitemap.xml` resolve and point at `www.superclient.org`.
+
+### Troubleshooting: only `/logo.png`, `/icon-512.png` and `/og.png` load (everything else is `404 NOT_FOUND`)
+
+That means Vercel deployed the site as a **static "Other" project**: it published the `public/` folder and never ran the Next.js build, so there are no pages or API routes. Fix either way:
+
+- **In the repo (already done):** `vercel.json` pins `"framework": "nextjs"`, `"buildCommand": "next build"` and `"outputDirectory": null`, which overrides the dashboard's preset on the next deployment. Just push / redeploy.
+- **In the Vercel dashboard:** Project → **Settings → Build and Deployment** → set **Framework Preset** to **Next.js**, leave **Root Directory** `./`, **Build Command** `next build`, **Output Directory** `.next` (or default), **Install Command** `npm install`, then redeploy the latest `main` commit (Deployments → ⋯ → Redeploy, or push a new commit).
+
+After a correct deployment, `/` returns the marketing page (HTML, `200`) and `/_next/static/…` assets exist; `/robots.txt`, `/sitemap.xml` and `/docs` resolve too. If the dashboard's **Ignored Build Step** was customised, reset it to the default.
 
 ### Vercel notes
 

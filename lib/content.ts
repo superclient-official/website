@@ -3,7 +3,7 @@ export const site = {
   url: "https://www.superclient.org",
   title: "SuperClient — Minecraft & Roblox game client",
   description:
-    "SuperClient is a fast, free game client for Minecraft and Roblox with 35 toggleable modules, a clean in-game overlay and Discord presence. It is a client, not a server host.",
+    "SuperClient is a fast, free game client for Minecraft and Roblox with 35 toggleable modules, a clean in-game overlay and Discord presence.",
   discord: "https://discord.gg/superclient",
   github: "https://github.com/superclient-official",
   version: "1.1.1",
@@ -119,11 +119,6 @@ export const stats = [
 
 export const faqs = [
   {
-    question: "Is SuperClient a server host?",
-    answer:
-      "No — and we want to be crystal clear about that. SuperClient is a game client for Minecraft and Roblox, not a hosting company. We don't rent servers, sell RAM or run your worlds. You keep playing on your own worlds and the servers you already use, with SuperClient running on your PC.",
-  },
-  {
     question: "What exactly is SuperClient?",
     answer:
       "SuperClient is a game client: software you run alongside Minecraft or Roblox to add a cleaner overlay and extra modules. For Minecraft it's a Fabric client with a draggable in-game menu, keybinds, per-module settings, HUD elements, visual overlays and Discord Rich Presence.",
@@ -136,7 +131,7 @@ export const faqs = [
   {
     question: "How much does SuperClient cost?",
     answer:
-      "SuperClient is free to use. There is no server to rent and no hosting plan to buy — because we're a client, not a host. Join the Discord and grab the build for your platform.",
+      "SuperClient is free to use. Join the Discord and grab the build for your platform — sharing feedback and hanging out in the community is the best way to support the project.",
   },
   {
     question: "How do I open the SuperClient menu?",

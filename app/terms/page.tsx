@@ -38,10 +38,10 @@ export default function TermsPage() {
               the client, provide documentation and give authorized team members access to an admin
               area.
             </p>
-            <div className="callout callout-red">
-              <strong>SuperClient is not a server host.</strong> We do not sell, rent, operate or
-              manage Minecraft or Roblox servers, server hardware, server panels or world hosting.
-              Nothing on this site is an offer of hosting services.
+            <div className="callout">
+              <strong>Built for players.</strong> SuperClient adds a clean overlay, modules, HUD
+              elements and Discord presence on top of the games you already play — for Minecraft
+              and Roblox alike.
             </div>
 
             <h2>Accounts and admin access</h2>
@@ -88,12 +88,12 @@ export default function TermsPage() {
               responsible for their content, availability or practices.
             </p>
 
-            <h2>No hosting; availability</h2>
+            <h2>Availability</h2>
             <p>
-              We do not provide server hosting of any kind. The site is provided on an
-              &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. We may modify, suspend or
-              discontinue any part of the site at any time without notice. We do not guarantee that
-              the site will be uninterrupted, error-free or free of harmful components.
+              The site is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. We
+              may modify, suspend or discontinue any part of the site at any time without notice. We
+              do not guarantee that the site will be uninterrupted, error-free or free of harmful
+              components.
             </p>
 
             <h2>Intellectual property</h2>

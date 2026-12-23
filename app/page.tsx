@@ -5,13 +5,13 @@ import {
   ArrowRight,
   Blocks,
   Check,
+  Eye,
   Gamepad2,
   Github,
   Layers,
   LayoutGrid,
   Plus,
   Radio,
-  ServerOff,
   ShieldCheck,
   SlidersHorizontal,
   Zap,
@@ -19,12 +19,13 @@ import {
 } from "lucide-react";
 import { ClientShowcase } from "@/components/client-showcase";
 import { DiscordIcon } from "@/components/icons";
+import { HeroLogo3D } from "@/components/hero-logo-3d";
 import { ModuleCatalog } from "@/components/module-catalog";
 import { RotatingWord } from "@/components/rotating-word";
 import { categoryCounts, categoryOrder, faqs, modules, site, stats } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "SuperClient — Minecraft & Roblox game client, not a server host",
+  title: "SuperClient — Minecraft & Roblox game client",
   description: site.description,
   alternates: { canonical: "/" },
 };
@@ -63,9 +64,9 @@ const features: Feature[] = [
     copy: "Flip on DiscordPresence and your friends see SuperClient in your Discord activity. No extra apps, no fiddling — it connects over local Discord IPC.",
   },
   {
-    icon: ServerOff,
-    title: "A client — never a host",
-    copy: "We don't rent servers, sell RAM or lock your world behind a panel. SuperClient runs on your PC beside the games you already play.",
+    icon: Eye,
+    title: "See the fight clearly",
+    copy: "ESP, Tracers, Nametags, ArmorHUD and Trajectories lay the whole fight out in front of you, so players, gear and paths are easy to read at a glance.",
     tone: "red",
   },
 ];
@@ -97,7 +98,7 @@ export default function HomePage() {
                 </span>
                 <span className="whitespace-nowrap">
                   <span className="text-[#5f6d8c]">/</span>{" "}
-                  <span className="text-[#ff9caf]">Not a server host</span>
+                  <span className="text-[#bfeaff]">35 modules</span>
                 </span>
               </div>
 
@@ -108,8 +109,7 @@ export default function HomePage() {
               <p className="hero-sub animate-rise delay-2">
                 <strong>SuperClient</strong> is a fast, free game client for Minecraft and Roblox — 35
                 toggleable modules, a clean in-game overlay and Discord presence, all in one place.
-                It&apos;s a client, not a host: you keep playing on your own worlds and servers while
-                SuperClient runs on your PC.
+                Launch your game, press Right Shift, and everything you need is one search away.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3 animate-rise delay-3">
@@ -140,62 +140,8 @@ export default function HomePage() {
             </div>
 
             <div className="relative animate-rise delay-2">
-              <div className="emblem-stage">
-                <div className="emblem-glow" aria-hidden="true" />
-                <div className="emblem-ring emblem-ring-one" aria-hidden="true">
-                  <span className="emblem-orbit-dot" />
-                </div>
-                <div className="emblem-ring emblem-ring-two" aria-hidden="true" />
-                <div className="emblem-ring emblem-ring-three" aria-hidden="true" />
-                <div className="emblem-logo-wrap">
-                  <Image
-                    src="/logo.png"
-                    alt="SuperClient logo"
-                    width={710}
-                    height={383}
-                    priority
-                    sizes="(max-width: 1024px) 60vw, 360px"
-                    className="emblem-logo"
-                  />
-                </div>
-
-                <div className="emblem-chip chip-1">
-                  <span className="chip-dot" aria-hidden="true" />
-                  Flight <b>ON</b>
-                </div>
-                <div className="emblem-chip emblem-chip-red chip-2">
-                  <span className="chip-dot chip-dot-red" aria-hidden="true" />
-                  AutoTotem <b>ON</b>
-                </div>
-                <div className="emblem-chip chip-3">
-                  <span className="chip-dot" aria-hidden="true" />
-                  Scaffold <b>ON</b>
-                </div>
-                <div className="emblem-chip chip-4">
-                  <span className="chip-dot" aria-hidden="true" />
-                  Minecraft 1.21.11 <b>+ Roblox</b>
-                </div>
-              </div>
+              <HeroLogo3D />
             </div>
-          </div>
-
-          <div className="host-callout mt-14 animate-rise delay-4 md:mt-20">
-            <span className="icon-tile icon-tile-red">
-              <ServerOff size={22} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-display text-base font-semibold text-white sm:text-lg">
-                SuperClient is a game client — not a server host.
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-[#9eacc8]">
-                We don&apos;t sell Minecraft or Roblox hosting, rent servers or run your worlds.
-                SuperClient is software that runs on your machine alongside the games you already play.
-              </p>
-            </div>
-            <span className="host-callout-tag">
-              <ShieldCheck size={14} aria-hidden="true" />
-              Client only · No hosting
-            </span>
           </div>
         </div>
       </section>
@@ -416,26 +362,6 @@ export default function HomePage() {
               </div>
             </article>
           </div>
-
-          <div className="host-callout mt-5">
-            <span className="icon-tile icon-tile-red">
-              <ServerOff size={22} aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="font-display text-base font-semibold text-white sm:text-lg">
-                We don&apos;t host your worlds.
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-[#9eacc8]">
-                SuperClient is not a hosting provider. There is no server panel, no rented RAM and
-                no world tied to us. You play Minecraft and Roblox on your own accounts and
-                servers — SuperClient just makes the client side better.
-              </p>
-            </div>
-            <Link href="#faq" className="host-callout-tag transition hover:text-white">
-              Read the FAQ
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
         </div>
       </section>
 
@@ -510,8 +436,8 @@ export default function HomePage() {
               </span>
             </h2>
             <p className="relative mx-auto mt-5 max-w-xl text-[0.98rem] leading-[1.75] text-[#a5b3cf]">
-              Grab the client, join the community and play your way. There&apos;s no server to
-              rent — SuperClient is a game client for Minecraft and Roblox, not a host.
+              Grab the client, join the community and play your way. Download the Minecraft build
+              on GitHub or pick up the latest builds in Discord — free to use and ready in minutes.
             </p>
             <div className="relative mt-8 flex flex-wrap justify-center gap-3">
               <a href={site.discord} target="_blank" rel="noreferrer" className="btn btn-primary">
@@ -525,7 +451,7 @@ export default function HomePage() {
               </Link>
             </div>
             <p className="relative mt-6 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-[#71809e]">
-              Minecraft + Roblox · 35 modules · Game client, never a host
+              Minecraft + Roblox · 35 modules · Free game client
             </p>
           </div>
         </div>

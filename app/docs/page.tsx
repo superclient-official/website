@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ServerOff } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { DiscordIcon } from "@/components/icons";
 import { categoryCounts, categoryOrder, modules, site } from "@/lib/content";
 
@@ -106,10 +106,10 @@ export default function DocsPage() {
               PC alongside the games you already play and adds a clean in-game overlay, modules, HUD
               elements and Discord presence.
             </p>
-            <div className="callout callout-red">
-              <strong>Not a server host.</strong> SuperClient does not rent servers, sell RAM or host
-              Minecraft or Roblox worlds. There is no server panel to manage here — you keep playing
-              on your own worlds and the servers you already use.
+            <div className="callout">
+              <strong>Before you install.</strong> Make sure you have Minecraft {site.minecraftVersion}{" "}
+              and Fabric Loader {site.fabricVersion} ready, then grab the latest SuperClient build
+              from our Discord. The Roblox build is available there too.
             </div>
             <ul>
               <li>
@@ -326,13 +326,6 @@ export default function DocsPage() {
                 github.com/superclient-official
               </a>
               .
-            </p>
-            <p className="mt-8 flex items-start gap-2.5 rounded-xl border border-[rgba(255,23,68,0.24)] bg-[rgba(46,8,20,0.3)] p-4 text-[0.86rem] text-[#d8a5b0]">
-              <ServerOff size={17} aria-hidden="true" className="mt-0.5 flex-none text-[#ff7e96]" />
-              <span>
-                Reminder: SuperClient is a game client, not a server host. We can&apos;t help with
-                rented servers, world hosting or server panels because we don&apos;t provide them.
-              </span>
             </p>
           </div>
         </div>
