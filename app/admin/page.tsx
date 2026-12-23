@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, LogOut, ShieldAlert } from "lucide-react";
 import { AdminPanel } from "@/components/admin-panel";
 import { getAuthState, getSession } from "@/lib/auth";
+import { listConnections } from "@/lib/connections";
 import { loadSiteConfig } from "@/lib/site-config";
 import type { Session } from "@/lib/session";
 import { discordAvatarUrl, displayName } from "@/lib/user";
@@ -29,7 +30,7 @@ export default async function AdminPage() {
     return <AccessDenied session={session} roleLabel={authState.adminRoleLabel} />;
   }
 
-  const loaded = await loadSiteConfig();
+  const [loaded, connections] = await Promise.all([loadSiteConfig(), listConnections()]);
 
   return (
     <AdminPanel
@@ -38,6 +39,9 @@ export default async function AdminPage() {
       initialConfig={loaded.config}
       storage={loaded.storage}
       storageError={loaded.error}
+      initialConnections={connections.connections}
+      connectionsStorage={connections.storage}
+      connectionsError={connections.error}
     />
   );
 }

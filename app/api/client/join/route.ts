@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { findTrackedServer, parseServerAddress } from "@/lib/config-schema";
+import { CONNECTION_RETENTION_DAYS } from "@/lib/connections-schema";
+import { recordConnection } from "@/lib/connections";
 import { getSiteConfig } from "@/lib/site-config";
 import { buildJoinWebhookPayload, decisionForTrackedServer, postDiscordWebhook } from "@/lib/tracked";
 
@@ -13,6 +15,8 @@ function cleanText(value: unknown, max: number): string {
  * Called by the Minecraft client when a player joins a server.
  * Returns the tracked-server decision and, for `webhook` rules, posts the
  * Discord notification server-side so the webhook URL stays secret.
+ * Joins to allowed tracked servers are stored for one week so admins can
+ * inspect tracked-server connections; cancelled rules are never joins.
  */
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -36,10 +40,13 @@ export async function POST(request: NextRequest) {
   const tracked = findTrackedServer(config.trackedServers, parsed.host, parsed.port);
   const decision = decisionForTrackedServer(tracked);
 
+  const playerName = cleanText(record.player, 64);
+  const playerUuid = cleanText(record.uuid, 64);
+
   if (tracked?.action === "webhook") {
     const payload = buildJoinWebhookPayload({
-      playerName: cleanText(record.player, 64),
-      playerUuid: cleanText(record.uuid, 64),
+      playerName,
+      playerUuid,
       serverHost: parsed.host,
       serverPort: parsed.port,
       note: tracked.note,
@@ -47,5 +54,33 @@ export async function POST(request: NextRequest) {
     decision.notified = await postDiscordWebhook(tracked.webhookUrl, payload);
   }
 
-  return NextResponse.json(decision, { headers: { "Cache-Control": "no-store" } });
+  let recorded = false;
+  if (tracked && tracked.action !== "cancel") {
+    try {
+      const saved = await recordConnection({
+        server: tracked,
+        host: parsed.host,
+        port: parsed.port,
+        playerName,
+        playerUuid,
+        notified: decision.notified ?? null,
+      });
+      recorded = true;
+      if (!saved.persisted) {
+        console.warn("[client/join] Connection stored in memory only (MongoDB not configured).");
+      }
+    } catch (error) {
+      console.error("[client/join] Could not store tracked-server connection:", error);
+    }
+  }
+
+  return NextResponse.json(
+    {
+      ...decision,
+      ...(tracked && tracked.action !== "cancel"
+        ? { recorded, retentionDays: CONNECTION_RETENTION_DAYS }
+        : {}),
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

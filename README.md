@@ -109,33 +109,35 @@ Fallbacks accepted for convenience: `AUTH_SECRET` instead of `SESSION_SECRET`, a
 
 ## Admin panel & runtime config
 
-`/admin` is a focused control room with three parts:
+`/admin` is a focused control room split into four tabs:
 
 1. **Session** — Discord account, Discord ID, admin role, membership, cookie/signing info, issued/expiry timestamps in UTC, a live "time remaining" countdown and session lifetime progress bar. The countdown updates every second client-side.
 2. **Client settings** — client version, module amount and category amount. Saving updates the public home page, docs, footer, metadata, the client showcase/catalog and the OG/description strings at runtime.
 3. **Tracked servers** — a list of `host`, optional `port` (blank = any port), `action` and optional `note`:
-   - **Do nothing** — allow the connection silently.
+   - **Do nothing** — allow the connection silently (the join is still recorded).
    - **Cancel connection** — block the join and show the player a "Connection cancelled" screen.
    - **Notify Discord webhook** — allow the connection and post a Discord embed (player, server, UUID, note) when the player joins. Webhook URLs are stored server-side and never sent to the client.
+4. **Connections** — every join on an allowed tracked server (webhook or do nothing) is saved for **7 days**, then removed automatically. The tab shows a summary card per tracked server (total joins in the last 7 days, last join time) plus the full connection list (player, UUID, server, action, join time, expiry time, webhook delivery status). Cards filter the list, and there is a search box for player or server. Joins on rules that were later removed are grouped as "Rule removed — old joins". Cancelled connections never join, so they are not recorded.
 
 Tracked server matching is case-insensitive on the hostname. Exact `host:port` rules win over an any-port rule for the same host. Duplicate host+port entries are rejected, and webhook URLs must be Discord webhooks (`https://discord.com/api/webhooks/...`).
 
 ### Endpoints used by the Minecraft client
 
 - `GET /api/config` — public, cache-busted JSON: `{ version, moduleCount, categoryCount, trackedServers: [{ host, port, action }], updatedAt }`. Webhook URLs and notes are stripped.
-- `POST /api/client/join` — body `{ server: "host:port", player, uuid }`. Returns `{ tracked, action, message }` (plus `notified` for webhook rules) and posts the Discord webhook server-side when the matched rule is `webhook`.
+- `POST /api/client/join` — body `{ server: "host:port", player, uuid }`. Returns `{ tracked, action, message }` (plus `notified` for webhook rules, and `recorded` / `retentionDays` for allowed tracked servers). Posts the Discord webhook server-side when the matched rule is `webhook`, and stores the join for 7 days when the matched rule is `webhook` or `none`.
 - `GET /api/admin/config` / `PUT /api/admin/config` — admin-only (session cookie with `isAdmin`). `PUT` validates the whole config with `lib/config-schema.ts` before writing.
+- `GET /api/admin/connections` — admin-only. Returns `{ connections, storage, error, retentionDays, now }` with active connections from the last 7 days, newest first.
 
-The Minecraft mod (`../Super-Client`, `TrustedManager`) fetches `/api/config` on startup and every 60 seconds, checks the server on `ConnectScreen.connect`, fails open (allows the connection) if the config endpoint is unreachable, and reports webhook joins once `ClientboundLoginPacket` arrives.
+The Minecraft mod (`../Super-Client`, `TrustedManager`) fetches `/api/config` on startup and every 60 seconds, checks the server on `ConnectScreen.connect`, fails open (allows the connection) if the config endpoint is unreachable, and reports joins (both `webhook` and `none` rules) once `ClientboundLoginPacket` arrives.
 
 ### MongoDB setup
 
 1. Create a free cluster at [mongodb.com/atlas](https://www.mongodb.com/atlas) (or use any MongoDB deployment).
 2. Create a database user and allow access from Vercel (Atlas: Network Access → allow `0.0.0.0/0`, or the Vercel static IPs).
 3. Copy the connection string into `MONGODB_URI` in `.env.local` and in Vercel → Project → Settings → Environment Variables. Optionally set `MONGODB_DB` (default `superclient`).
-4. The app stores one document: collection `config`, `_id: "site"`.
+4. The app stores the config in collection `config` (`_id: "site"`) and tracked-server joins in collection `connections`. The `connections` collection gets a TTL index on `expiresAt` (`expireAfterSeconds: 0`), so MongoDB deletes each join one week after it was recorded. The app also filters expired joins out of reads, so the 7-day limit holds even before MongoDB's TTL monitor runs or when using the in-memory fallback.
 
-Without `MONGODB_URI`, `/admin` shows a warning and saves go to an in-memory store (fine for local testing, not persistent).
+Without `MONGODB_URI`, `/admin` shows a warning and saves/connections go to an in-memory store (fine for local testing, not persistent).
 
 ---
 
@@ -231,6 +233,7 @@ website/
 - `tests/auth-config.test.ts` — missing env reporting, URL normalization, fail-closed role/secret handling, fallbacks.
 - `tests/discord.test.ts` — authorize URL (scopes, state, `prompt=consent`), code exchange, token-exchange failure, profile + role parsing, 403/404 treated as no membership, `hasAdminRole`.
 - `tests/site-config.test.ts` — server-address parsing, config validation, Discord webhook validation, tracked-server matching (exact port wins over wildcard), public config stripping webhook URLs, join decisions and webhook posting.
+- `tests/connections.test.ts` — one-week connection retention, record building, active/expired checks, grouping (including removed rules) and per-server summaries.
 
 Real Discord OAuth needs your own Discord app credentials. To exercise the UI without them, set dummy env values and sign a test cookie with your `SESSION_SECRET`:
 
@@ -304,6 +307,7 @@ Or simply push to `main` once the project is connected — every push to `main` 
 - [ ] Signed out, `https://www.superclient.org/admin` redirects to `/login?next=/admin`, while no public page, `robots.txt` or the sitemap mentions `/admin` or `/login`.
 - [ ] Discord login with an admin-role account lands on the `/admin` panel; the **Session** card shows the live countdown and the storage badge reads **Storage: MongoDB**.
 - [ ] Saving a new version/module/category value in `/admin` updates the public home page, docs and footer, and `https://www.superclient.org/api/config` reflects it.
+- [ ] Joining an allowed tracked server makes it appear under the **Connections** tab with an expiry one week after the join; the MongoDB `connections` collection has the `expiresAt_ttl` index.
 - [ ] `https://www.superclient.org/api/config` returns `trackedServers` without any webhook URLs.
 - [ ] Discord login with a non-admin account shows the access-denied page; the header account menu shows only the profile, Home and Sign out.
 - [ ] Discord login with an admin-role account shows an **Admin panel** link in the header account menu and an **Open admin panel** button in the mobile menu.

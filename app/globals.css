@@ -1476,6 +1476,10 @@ button, a {
   cursor: pointer;
 }
 
+.admin-input-search {
+  padding-left: 2.15rem;
+}
+
 .admin-hint {
   font-size: 0.72rem;
   line-height: 1.5;
