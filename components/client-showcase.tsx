@@ -30,7 +30,8 @@ type ShowcaseTab = {
   bullets: string[];
 };
 
-const tabs: ShowcaseTab[] = [
+function buildTabs(moduleCount: number): ShowcaseTab[] {
+  return [
   {
     id: "client",
     label: "Client menu",
@@ -39,7 +40,7 @@ const tabs: ShowcaseTab[] = [
     title: "Every module, one keystroke away.",
     body: "Open the overlay with Right Shift and everything is right where you expect it. Search, toggle modules, and right-click any module for its settings. Resize or drag the window and SuperClient remembers your layout.",
     bullets: [
-      "Search all 35 modules by name or description",
+      `Search all ${moduleCount} modules by name or description`,
       "Click to toggle, right-click for per-module settings",
       "Movement, Combat, Visual and Utility tabs plus Settings",
     ],
@@ -70,7 +71,8 @@ const tabs: ShowcaseTab[] = [
       "Toggle it on or off with a single click",
     ],
   },
-];
+  ];
+}
 
 const viewItems: { id: ClientView; label: string; icon: string }[] = [
   { id: "movement", label: "Movement", icon: "⚡" },
@@ -116,7 +118,7 @@ function ModuleRow({
   );
 }
 
-function ClientWindowMock() {
+function ClientWindowMock({ version, moduleCount }: { version: string; moduleCount: number }) {
   const [view, setView] = useState<ClientView>("movement");
   const [enabled, setEnabled] = useState<Set<string>>(() => new Set(initialEnabled));
 
@@ -137,9 +139,9 @@ function ClientWindowMock() {
       <div className="sc-window">
         <div className="sc-titlebar">
           <Image src="/logo.png" alt="" width={42} height={23} className="sc-titlebar-logo" />
-          <span className="sc-titlebar-title">SuperClient v{site.version}</span>
+          <span className="sc-titlebar-title">SuperClient v{version}</span>
           <span className="hidden font-mono text-[0.62rem] text-[#8ea4c9] sm:inline">
-            {enabled.size}/{modules.length} ON
+            {enabled.size}/{moduleCount} ON
           </span>
           <span className="sc-close" aria-hidden="true">
             ×
@@ -180,7 +182,7 @@ function ClientWindowMock() {
                   ["Message Location", "Chat"],
                   ["Toggle Sound", "ON"],
                   ["Debug Mode", "OFF"],
-                  ["Version", site.version],
+                  ["Version", version],
                 ].map(([label, value]) => (
                   <div key={label} className="sc-settings-row">
                     <span>{label}</span>
@@ -218,7 +220,14 @@ function ClientWindowMock() {
   );
 }
 
-export function ClientShowcase() {
+export function ClientShowcase({
+  version = site.version,
+  moduleCount = modules.length,
+}: {
+  version?: string;
+  moduleCount?: number;
+}) {
+  const tabs = buildTabs(moduleCount);
   const [active, setActive] = useState<ShowcaseTabId>("client");
   const activeTab = tabs.find((tab) => tab.id === active) ?? tabs[0];
 
@@ -285,9 +294,9 @@ export function ClientShowcase() {
         </div>
 
         <div key={`visual-${active}`} className="min-w-0 animate-rise delay-1">
-          {active === "client" ? <ClientWindowMock /> : null}
+          {active === "client" ? <ClientWindowMock version={version} moduleCount={moduleCount} /> : null}
           {active === "visuals" ? <EspPreview /> : null}
-          {active === "discord" ? <PresencePreview /> : null}
+          {active === "discord" ? <PresencePreview version={version} moduleCount={moduleCount} /> : null}
         </div>
       </div>
     </div>

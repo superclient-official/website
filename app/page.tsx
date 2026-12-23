@@ -22,13 +22,17 @@ import { DiscordIcon } from "@/components/icons";
 import { HeroLogo3D } from "@/components/hero-logo-3d";
 import { ModuleCatalog } from "@/components/module-catalog";
 import { RotatingWord } from "@/components/rotating-word";
-import { categoryCounts, categoryOrder, faqs, modules, site, stats } from "@/lib/content";
+import { categoryCounts, categoryOrder, faqs, modules, site } from "@/lib/content";
+import { getSiteConfig } from "@/lib/site-config";
 
-export const metadata: Metadata = {
-  title: "SuperClient — Minecraft game client",
-  description: site.description,
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return {
+    title: "SuperClient — Minecraft game client",
+    description: `SuperClient is a fast, free Minecraft game client with ${config.moduleCount} toggleable modules, a clean in-game overlay and Discord presence. A Roblox client is in development.`,
+    alternates: { canonical: "/" },
+  };
+}
 
 type Feature = {
   icon: LucideIcon;
@@ -37,15 +41,16 @@ type Feature = {
   tone?: "red";
 };
 
-const features: Feature[] = [
+function buildFeatures(moduleCount: number): Feature[] {
+  return [
   {
     icon: Gamepad2,
     title: "Built for Minecraft first",
-    copy: "A lightweight Fabric client for Minecraft with 35 modules, a clean overlay and Discord presence. A Roblox client is in development — same team, same community.",
+    copy: `A lightweight Fabric client for Minecraft with ${moduleCount} modules, a clean overlay and Discord presence. A Roblox client is in development — same team, same community.`,
   },
   {
     icon: Layers,
-    title: "35 modules, zero clutter",
+    title: `${moduleCount} modules, zero clutter`,
     copy: "Flight, Scaffold, ESP, Tracers, AutoTotem and plenty more. Toggle what you need, leave the rest off, and search the whole list in a keystroke.",
   },
   {
@@ -69,7 +74,8 @@ const features: Feature[] = [
     copy: "ESP, Tracers, Nametags, ArmorHUD and Trajectories lay the whole fight out in front of you, so players, gear and paths are easy to read at a glance.",
     tone: "red",
   },
-];
+  ];
+}
 
 const heroWords = ["PvP", "building", "exploring", "flying", "mining", "trading"];
 const ctaWords = ["flying", "building", "PvPing", "exploring", "mining", "trading"];
@@ -78,7 +84,19 @@ const moduleSummary = categoryOrder
   .map((category) => `${categoryCounts[category]} ${category}`)
   .join(" · ");
 
-export default function HomePage() {
+export default async function HomePage() {
+  const config = await getSiteConfig();
+  const features = buildFeatures(config.moduleCount);
+  const stats = [
+    { value: String(config.moduleCount), label: "toggleable modules" },
+    { value: "1", label: "game live · Roblox next" },
+    { value: `v${config.version}`, label: "current client build" },
+  ];
+  const resolvedFaqs = faqs.map((faq) => ({
+    ...faq,
+    answer: faq.answer.replace(/v\d+\.\d+\.\d+/g, `v${config.version}`),
+  }));
+
   return (
     <>
       {/* ------------------------------------------------------------------ */}
@@ -93,7 +111,7 @@ export default function HomePage() {
               </h1>
 
               <p className="hero-sub animate-rise delay-2">
-                <strong>SuperClient</strong> is a fast, free game client for Minecraft — 35 toggleable
+                <strong>SuperClient</strong> is a fast, free game client for Minecraft — {config.moduleCount} toggleable
                 modules, a clean in-game overlay and Discord presence, all in one place. Launch your
                 game, press Right Shift, and everything you need is one search away. A Roblox client
                 is on the way.
@@ -197,7 +215,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10">
-            <ClientShowcase />
+            <ClientShowcase version={config.version} moduleCount={config.moduleCount} />
           </div>
         </div>
       </section>
@@ -211,7 +229,7 @@ export default function HomePage() {
             <div className="max-w-2xl">
               <p className="eyebrow">The arsenal</p>
               <h2 className="section-title mt-4">
-                35 modules. <span className="text-gradient">Zero fluff.</span>
+                {config.moduleCount} modules. <span className="text-gradient">Zero fluff.</span>
               </h2>
               <p className="section-copy mt-5">
                 Every module is one click away and ready to keybind. Filter by category or search
@@ -231,7 +249,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-9">
-            <ModuleCatalog />
+            <ModuleCatalog moduleCount={config.moduleCount} />
           </div>
         </div>
       </section>
@@ -262,7 +280,7 @@ export default function HomePage() {
               <div>
                 <h3 className="font-display text-[1.85rem] font-bold text-white">Minecraft</h3>
                 <p className="mt-3 text-[0.96rem] leading-[1.75] text-[#9eacc8]">
-                  SuperClient v{site.version} runs as a Fabric client on Minecraft{" "}
+                  SuperClient v{config.version} runs as a Fabric client on Minecraft{" "}
                   {site.minecraftVersion}. Launch the game, press{" "}
                   <kbd className="rounded-md border border-[rgba(79,195,247,0.22)] bg-[rgba(13,13,46,0.8)] px-1.5 py-0.5 font-mono text-[0.8em] text-[#bfeaff]">
                     {site.openMenuKey}
@@ -273,7 +291,7 @@ export default function HomePage() {
               <ul className="platform-list">
                 <li>
                   <Check size={15} aria-hidden="true" />
-                  All 35 modules across four categories, searchable in-game
+                  All {config.moduleCount} modules across {config.categoryCount} categories, searchable in-game
                 </li>
                 <li>
                   <Check size={15} aria-hidden="true" />
@@ -379,7 +397,7 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-3">
-            {faqs.map((faq) => (
+            {resolvedFaqs.map((faq) => (
               <details key={faq.question} className="faq-item">
                 <summary>
                   <span>{faq.question}</span>
@@ -426,7 +444,7 @@ export default function HomePage() {
               </a>
             </div>
             <p className="relative mt-6 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-[#71809e]">
-              Minecraft · 35 modules · Free game client
+              Minecraft · {config.moduleCount} modules · Free game client
             </p>
           </div>
         </div>

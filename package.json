@@ -2,7 +2,7 @@
   "name": "superclient-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Official website and admin portal for SuperClient — the Minecraft & Roblox game client.",
+  "description": "Official website and admin panel for SuperClient, the Minecraft game client (Roblox client in development).",
   "engines": {
     "node": "22.x"
   },
@@ -18,6 +18,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@fontsource-variable/space-grotesk": "^5.2.9",
     "lucide-react": "^0.545.0",
+    "mongodb": "^7.10.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

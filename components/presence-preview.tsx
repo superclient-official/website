@@ -1,6 +1,13 @@
 import Image from "next/image";
+import { modules, site } from "@/lib/content";
 
-export function PresencePreview() {
+export function PresencePreview({
+  version = site.version,
+  moduleCount = modules.length,
+}: {
+  version?: string;
+  moduleCount?: number;
+}) {
   return (
     <div className="presence-card mx-auto w-full max-w-md" role="img" aria-label="Preview of SuperClient as a Discord Rich Presence activity">
       <div className="presence-banner" />
@@ -36,7 +43,7 @@ export function PresencePreview() {
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#a4aec2]">Playing a game</p>
             <p className="mt-0.5 truncate text-[0.98rem] font-semibold text-white">SuperClient</p>
             <p className="truncate text-[0.84rem] text-[#b9c2d6]">Minecraft 1.21.11</p>
-            <p className="truncate text-[0.8rem] text-[#8d97ac]">35 modules loaded · v1.1.1</p>
+            <p className="truncate text-[0.8rem] text-[#8d97ac]">{moduleCount} modules loaded · v{version}</p>
           </div>
         </div>
 

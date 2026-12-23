@@ -3,6 +3,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DiscordIcon } from "@/components/icons";
 import { categoryCounts, categoryOrder, modules, site } from "@/lib/content";
+import { getSiteConfig } from "@/lib/site-config";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -36,7 +39,9 @@ const apiExample = `public final class MySuperClientAddon implements SuperClient
     }
 }`;
 
-export default function DocsPage() {
+export default async function DocsPage() {
+  const config = await getSiteConfig();
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-[rgba(79,195,247,0.09)] pb-14 pt-[calc(var(--header-height)+3.25rem)] md:pb-16 md:pt-[calc(var(--header-height)+4.5rem)]">
@@ -55,7 +60,7 @@ export default function DocsPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-[1.02rem] leading-[1.8] text-[#9fadca]">
               Everything you need to go from download to fully configured: the overlay, all{" "}
-              {modules.length} modules, settings, Discord Rich Presence and add-ons.
+              {config.moduleCount} modules, settings, Discord Rich Presence and add-ons.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={site.discord} target="_blank" rel="noreferrer" className="btn btn-discord btn-sm">
@@ -108,7 +113,7 @@ export default function DocsPage() {
             </div>
             <ul>
               <li>
-                <strong>Minecraft:</strong> SuperClient v{site.version} is a Fabric client for
+                <strong>Minecraft:</strong> SuperClient v{config.version} is a Fabric client for
                 Minecraft {site.minecraftVersion} (Fabric Loader {site.fabricVersion}).
               </li>
               <li>
@@ -169,8 +174,8 @@ export default function DocsPage() {
               Modules
             </h2>
             <p>
-              The current Minecraft build registers <strong>{modules.length} modules</strong> across{" "}
-              {categoryOrder.length} categories. Every module has a keybind you can change in its
+              The current Minecraft build registers <strong>{config.moduleCount} modules</strong> across{" "}
+              {config.categoryCount} categories. Every module has a keybind you can change in its
               settings.
             </p>
             <div className="my-5 grid gap-3 sm:grid-cols-2">

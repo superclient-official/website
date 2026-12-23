@@ -22,7 +22,7 @@ const legalLinks = [
   { label: "Terms of Service", href: "/terms" },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ moduleCount }: { moduleCount: number }) {
   return (
     <footer className="relative mt-8 border-t border-[rgba(79,195,247,0.1)] bg-[rgba(4,4,13,0.72)]">
       <div className="container-x py-14 md:py-16">
@@ -35,7 +35,7 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-[#8f9dba]">
-              The Minecraft game client with 35 modules, a clean overlay and Discord presence. Roblox client in development.
+              The Minecraft game client with {moduleCount} modules, a clean overlay and Discord presence. Roblox client in development.
             </p>
             <div className="mt-5 flex items-center gap-2.5">
               <a

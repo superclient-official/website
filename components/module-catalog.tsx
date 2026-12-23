@@ -26,7 +26,7 @@ const iconColors: Record<ModuleCategory, string> = {
   utility: "text-[#7dd3fc]",
 };
 
-export function ModuleCatalog() {
+export function ModuleCatalog({ moduleCount = modules.length }: { moduleCount?: number }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -53,7 +53,7 @@ export function ModuleCatalog() {
             aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
           >
-            All <span>{modules.length}</span>
+            All <span>{moduleCount}</span>
           </button>
           {categoryOrder.map((category) => (
             <button
@@ -89,10 +89,10 @@ export function ModuleCatalog() {
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#7f8eac]">
-          Showing <span className="text-[#4fc3f7]">{filtered.length}</span> of {modules.length} modules
+          Showing <span className="text-[#4fc3f7]">{filtered.length}</span> of {moduleCount} modules
         </p>
         <p className="hidden font-mono text-[0.64rem] uppercase tracking-[0.1em] text-[#62708e] sm:block">
-          All {modules.length} modules included
+          All {moduleCount} modules included
         </p>
       </div>
 

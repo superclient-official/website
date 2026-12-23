@@ -18,7 +18,7 @@ Live target: `https://www.superclient.org`
 - **Module catalog** — all 35 modules with their real descriptions, filterable by category (Movement 15, Combat 1, Visual 5, Utility 14) and searchable by name/description.
 - **Documentation** (`/docs`) — overlay, modules, settings, Discord presence, add-on API.
 - **Discord OAuth login** — custom OAuth 2 flow, no NextAuth. Used for the unlisted team area; there is no login link anywhere on the public site, so team members open `/login` directly.
-- **Unlisted team area** (`/admin`) — only for members of the configured SuperClient Discord server holding at least one configured admin role. Everyone else gets a clear access-denied page. Neither `/admin` nor `/login` is linked from any public page, listed in `robots.txt` or the sitemap, or indexed (they send `noindex` metadata and `X-Robots-Tag` headers).
+- **Unlisted team area** (`/admin`) — only for members of the configured SuperClient Discord server holding at least one configured admin role. Everyone else gets a clear access-denied page. Neither `/admin` nor `/login` is linked from any public page, listed in `robots.txt` or the sitemap, or indexed (they send `noindex` metadata and `X-Robots-Tag` headers). The panel is intentionally narrow: it shows session details (issued/expiry/remaining time) and lets admins edit the client version, module amount, category amount and the tracked-servers list. Those edits persist in MongoDB and drive the public site plus the `/api/config` / `/api/client/join` endpoints used by the Minecraft client.
 - **Legal pages** — `/privacy`, `/terms`, custom 404.
 
 Branding is taken from the plugin: `#050510` background, `#0d0d2e` topbar, `#1a1aff` blue borders, `#4fc3f7` cyan accents, `#cc0000` / `#ff1744` red accents, the SC logo, `v1.1.1`, Fabric `1.21.11`, default GUI key `Right Shift`, and the site/Discord/GitHub links.
@@ -35,9 +35,10 @@ Branding is taken from the plugin: `#050510` background, `#0d0d2e` topbar, `#1a1
 | Icons | `lucide-react` + a local Discord icon |
 | Fonts | Fontsource variable fonts (Inter, Space Grotesk, JetBrains Mono) — bundled locally, no Google Fonts request at runtime |
 | Auth | Custom Discord OAuth + HMAC-SHA256 signed HTTP-only cookie (Node `crypto`) |
+| Config storage | MongoDB (`mongodb` driver) for version/amounts/tracked servers, with an in-memory fallback for local dev |
 | Tests | `node:test` via `tsx` |
 
-No database, no ORM, no session store: the session is a signed cookie, so deployment is a single Next.js app with environment variables.
+The session is a signed cookie (no session store). Only the admin-managed runtime config uses MongoDB; without `MONGODB_URI` the app falls back to an in-memory store so local development still works.
 
 ---
 
@@ -97,10 +98,44 @@ Copy `.env.example` to `.env.local` and fill in:
 | `DISCORD_ADMIN_ROLE_IDS` | Yes | Comma-separated admin role IDs. Access requires **at least one** of them. |
 | `DISCORD_ADMIN_ROLE_LABEL` | No | Display name for the role in the UI. Default `SuperClient Admin`. |
 | `SESSION_SECRET` | Yes | ≥ 32 characters. Sign cookie values with `openssl rand -base64 48`. |
+| `MONGODB_URI` | Production: yes | MongoDB connection string (e.g. MongoDB Atlas). Stores the admin config document. Without it the app uses a temporary in-memory store. |
+| `MONGODB_DB` | No | Database name. Default `superclient`. |
 
 Fallbacks accepted for convenience: `AUTH_SECRET` instead of `SESSION_SECRET`, and singular `DISCORD_ADMIN_ROLE_ID` instead of `DISCORD_ADMIN_ROLE_IDS`.
 
 **Fails closed:** if the OAuth settings, server ID, role list or a ≥ 32-char session secret is missing, signing in redirects back to `/login?error=config` and no new session is issued.
+
+---
+
+## Admin panel & runtime config
+
+`/admin` is a focused control room with three parts:
+
+1. **Session** — Discord account, Discord ID, admin role, membership, cookie/signing info, issued/expiry timestamps in UTC, a live "time remaining" countdown and session lifetime progress bar. The countdown updates every second client-side.
+2. **Client settings** — client version, module amount and category amount. Saving updates the public home page, docs, footer, metadata, the client showcase/catalog and the OG/description strings at runtime.
+3. **Tracked servers** — a list of `host`, optional `port` (blank = any port), `action` and optional `note`:
+   - **Do nothing** — allow the connection silently.
+   - **Cancel connection** — block the join and show the player a "Connection cancelled" screen.
+   - **Notify Discord webhook** — allow the connection and post a Discord embed (player, server, UUID, note) when the player joins. Webhook URLs are stored server-side and never sent to the client.
+
+Tracked server matching is case-insensitive on the hostname. Exact `host:port` rules win over an any-port rule for the same host. Duplicate host+port entries are rejected, and webhook URLs must be Discord webhooks (`https://discord.com/api/webhooks/...`).
+
+### Endpoints used by the Minecraft client
+
+- `GET /api/config` — public, cache-busted JSON: `{ version, moduleCount, categoryCount, trackedServers: [{ host, port, action }], updatedAt }`. Webhook URLs and notes are stripped.
+- `POST /api/client/join` — body `{ server: "host:port", player, uuid }`. Returns `{ tracked, action, message }` (plus `notified` for webhook rules) and posts the Discord webhook server-side when the matched rule is `webhook`.
+- `GET /api/admin/config` / `PUT /api/admin/config` — admin-only (session cookie with `isAdmin`). `PUT` validates the whole config with `lib/config-schema.ts` before writing.
+
+The Minecraft mod (`../Super-Client`, `TrustedManager`) fetches `/api/config` on startup and every 60 seconds, checks the server on `ConnectScreen.connect`, fails open (allows the connection) if the config endpoint is unreachable, and reports webhook joins once `ClientboundLoginPacket` arrives.
+
+### MongoDB setup
+
+1. Create a free cluster at [mongodb.com/atlas](https://www.mongodb.com/atlas) (or use any MongoDB deployment).
+2. Create a database user and allow access from Vercel (Atlas: Network Access → allow `0.0.0.0/0`, or the Vercel static IPs).
+3. Copy the connection string into `MONGODB_URI` in `.env.local` and in Vercel → Project → Settings → Environment Variables. Optionally set `MONGODB_DB` (default `superclient`).
+4. The app stores one document: collection `config`, `_id: "site"`.
+
+Without `MONGODB_URI`, `/admin` shows a warning and saves go to an in-memory store (fine for local testing, not persistent).
 
 ---
 
@@ -195,6 +230,7 @@ website/
 - `tests/session.test.ts` — token round-trip, default 7-day expiry, tampered payload, wrong secret, expired token, malformed signed payload, `safeNextPath` cases.
 - `tests/auth-config.test.ts` — missing env reporting, URL normalization, fail-closed role/secret handling, fallbacks.
 - `tests/discord.test.ts` — authorize URL (scopes, state, `prompt=consent`), code exchange, token-exchange failure, profile + role parsing, 403/404 treated as no membership, `hasAdminRole`.
+- `tests/site-config.test.ts` — server-address parsing, config validation, Discord webhook validation, tracked-server matching (exact port wins over wildcard), public config stripping webhook URLs, join decisions and webhook posting.
 
 Real Discord OAuth needs your own Discord app credentials. To exercise the UI without them, set dummy env values and sign a test cookie with your `SESSION_SECRET`:
 
@@ -232,6 +268,8 @@ Add each one to **Production** (and **Preview** if you want preview builds to re
 | `DISCORD_ADMIN_ROLE_IDS` | comma-separated admin role IDs, e.g. `111…,222…` | Production, Preview |
 | `DISCORD_ADMIN_ROLE_LABEL` | `SuperClient Admin` (optional) | Production, Preview |
 | `SESSION_SECRET` | output of `openssl rand -base64 48` (≥ 32 chars) | Production, Preview |
+| `MONGODB_URI` | MongoDB connection string (Atlas or self-hosted) | Production, Preview |
+| `MONGODB_DB` | `superclient` (optional, this is the default) | Production, Preview |
 
 Generate the secret in PowerShell if you don't have OpenSSL:
 
@@ -264,7 +302,9 @@ Or simply push to `main` once the project is connected — every push to `main` 
 
 - [ ] `https://www.superclient.org` loads over HTTPS; `https://superclient.org` redirects to `www`.
 - [ ] Signed out, `https://www.superclient.org/admin` redirects to `/login?next=/admin`, while no public page, `robots.txt` or the sitemap mentions `/admin` or `/login`.
-- [ ] Discord login with an admin-role account lands on the `/admin` dashboard; the dashboard's **Auth health check** shows all five checks green and the callback URL `https://www.superclient.org/api/auth/callback/discord`.
+- [ ] Discord login with an admin-role account lands on the `/admin` panel; the **Session** card shows the live countdown and the storage badge reads **Storage: MongoDB**.
+- [ ] Saving a new version/module/category value in `/admin` updates the public home page, docs and footer, and `https://www.superclient.org/api/config` reflects it.
+- [ ] `https://www.superclient.org/api/config` returns `trackedServers` without any webhook URLs.
 - [ ] Discord login with a non-admin account shows the access-denied page; the header account menu shows only the profile, Home and Sign out.
 - [ ] Discord login with an admin-role account shows an **Admin panel** link in the header account menu and an **Open admin panel** button in the mobile menu.
 - [ ] Sign out clears the session and the header returns to **Login with Discord**.
@@ -283,7 +323,7 @@ After a correct deployment, `/` returns the marketing page (HTML, `200`) and `/_
 
 - **Preview logins:** Discord only allows exact redirect URIs, so OAuth sign-in is only wired for production (`www`) and localhost. On `*.vercel.app` preview URLs, clicking *Continue with Discord* will fail at Discord's token exchange and show the generic "Discord couldn't complete the sign-in" message. To test login on a preview, register that stable preview alias URL at Discord and set `APP_URL` to it for the Preview environment.
 - **Deployment protection:** don't enable Vercel Authentication / Password Protection on Production (or the OAuth callback will be gated by Vercel's login). Standard protection on preview deployments is fine.
-- **No database / no cron / no special functions config** — everything runs in the default serverless functions. The home page is dynamic because the header reads the session cookie; that's expected, no caching setup needed.
+- **MongoDB is only used for the admin config document** — no cron or special functions config; everything runs in the default serverless functions. The home page is dynamic because the header reads the session cookie; that's expected, no caching setup needed.
 - **Region:** any default region works; auth only talks to `discord.com` from the serverless function.
 - **Secrets stay server-side:** only `DISCORD_*` and `SESSION_SECRET` are read in server code; nothing is exposed as `NEXT_PUBLIC_*`. The dashboard health check only reports whether settings are present, never their values.
 - **Rotating `SESSION_SECRET`** in Vercel env vars and redeploying revokes every active admin session immediately.
