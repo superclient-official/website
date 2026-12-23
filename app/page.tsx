@@ -12,7 +12,6 @@ import {
   LayoutGrid,
   Plus,
   Radio,
-  ShieldCheck,
   SlidersHorizontal,
   Zap,
   type LucideIcon,
@@ -445,10 +444,6 @@ export default function HomePage() {
                 Join the Discord
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
-              <Link href="/login?next=/admin" className="btn btn-ghost">
-                <ShieldCheck size={16} aria-hidden="true" />
-                Admin login
-              </Link>
             </div>
             <p className="relative mt-6 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-[#71809e]">
               Minecraft + Roblox · 35 modules · Free game client

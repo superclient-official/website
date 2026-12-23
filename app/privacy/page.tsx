@@ -44,14 +44,14 @@ export default function PrivacyPage() {
 
             <h3>If you sign in with Discord</h3>
             <p>
-              Signing in is optional and is only useful for the admin area. When you authorize
-              Discord, we receive:
+              Signing in is optional and is only intended for authorized team members. When you
+              authorize Discord, we receive:
             </p>
             <ul>
               <li>Your Discord user ID, username, display name and avatar;</li>
               <li>
-                Your roles in the single SuperClient Discord server configured for admin access
-                (using the <code>guilds.members.read</code> scope);
+                Your roles in the single SuperClient Discord server used to check access (using the{" "}
+                <code>guilds.members.read</code> scope);
               </li>
               <li>An OAuth access token, which is used once during sign-in and is not stored in your session.</li>
             </ul>
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
             <h2>How we use it</h2>
             <ul>
               <li>To show your avatar, display name and username in the site header and account menu;</li>
-              <li>To decide whether your Discord account has an admin role and may open <code>/admin</code>;</li>
+              <li>To check whether your Discord account holds one of the roles required for restricted parts of the site;</li>
               <li>To keep you signed in and protect the sign-in flow against forgery and CSRF.</li>
             </ul>
             <p>
@@ -77,8 +77,8 @@ export default function PrivacyPage() {
             <ul>
               <li>
                 <code>sc_session</code> — an HTTP-only, signed session cookie containing your Discord
-                ID, username, display name, avatar reference and whether you have admin access. It
-                lasts up to 7 days and is removed when you sign out.
+                ID, username, display name, avatar reference and whether you have access to
+                restricted parts of the site. It lasts up to 7 days and is removed when you sign out.
               </li>
               <li>
                 <code>sc_oauth_state</code> and <code>sc_oauth_next</code> — short-lived HTTP-only
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
               In production these cookies are marked <code>Secure</code> and <code>SameSite=Lax</code>.
               The session cookie is signed with HMAC-SHA256 so it cannot be modified without
               detection. It is not encrypted: it contains your own Discord profile details and an
-              admin flag, but no secrets or access tokens.
+              access flag, but no secrets or access tokens.
             </p>
 
             <h2>Sharing and processors</h2>

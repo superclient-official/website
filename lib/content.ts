@@ -144,11 +144,6 @@ export const faqs = [
       "Yes. The Minecraft client is built on Fabric and can run alongside other Fabric mods. It also exposes an entrypoint API (SuperClientAPI) so add-on mods can register categories, modules, windows and screens.",
   },
   {
-    question: "How does the admin login work?",
-    answer:
-      "Click “Login with Discord” in the top-right corner. After Discord sends you back, your profile appears in the header and you can sign out at any time. If you're a member of the SuperClient Discord and hold one of the admin roles configured for the site, /admin unlocks. Everyone else is told they don't have access.",
-  },
-  {
     question: "Where do I get builds and support?",
     answer:
       "Join the SuperClient Discord for builds, announcements and support. The Minecraft project and organization live on GitHub at github.com/superclient-official.",

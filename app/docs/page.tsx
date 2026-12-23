@@ -7,7 +7,7 @@ import { categoryCounts, categoryOrder, modules, site } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "How to use SuperClient: opening the overlay, modules, settings, Discord presence, the add-on API and admin login.",
+    "How to use SuperClient: opening the overlay, modules, settings, Discord presence and the add-on API.",
   alternates: { canonical: "/docs" },
 };
 
@@ -18,7 +18,6 @@ const toc = [
   { id: "settings", label: "Settings" },
   { id: "discord-presence", label: "Discord presence" },
   { id: "addons", label: "Add-on API" },
-  { id: "admin-login", label: "Admin login" },
   { id: "support", label: "Support" },
 ];
 
@@ -60,7 +59,7 @@ export default function DocsPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-[1.02rem] leading-[1.8] text-[#9fadca]">
               Everything you need to go from download to fully configured: the overlay, all{" "}
-              {modules.length} modules, settings, Discord Rich Presence, add-ons and the admin login.
+              {modules.length} modules, settings, Discord Rich Presence and add-ons.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={site.discord} target="_blank" rel="noreferrer" className="btn btn-discord btn-sm">
@@ -278,40 +277,6 @@ export default function DocsPage() {
               If an add-on throws while initializing, SuperClient logs the error and keeps loading
               the rest of your mods.
             </p>
-
-            <h2 id="admin-login" className="scroll-mt-28">
-              Admin login
-            </h2>
-            <p>
-              The website has an admin area at{" "}
-              <a href="/admin">superclient.org/admin</a>. It is only for members of the SuperClient
-              Discord who hold one of the configured admin roles.
-            </p>
-            <ol>
-              <li>
-                Click <strong>Login with Discord</strong> in the top-right corner of the site.
-              </li>
-              <li>
-                Authorize the <code>identify</code> and <code>guilds.members.read</code> scopes. We
-                use them to read your username, avatar and roles in the SuperClient server.
-              </li>
-              <li>
-                Once you&apos;re back, your avatar and username appear in the header. Open the account
-                menu to visit the admin panel or sign out.
-              </li>
-              <li>
-                If your Discord account doesn&apos;t have an admin role, <code>/admin</code> shows an
-                access-denied page. Regular players never need to log in to use the client.
-              </li>
-            </ol>
-            <div className="callout">
-              <strong>For site maintainers:</strong> configure{" "}
-              <code>DISCORD_CLIENT_ID</code>, <code>DISCORD_CLIENT_SECRET</code>,{" "}
-              <code>DISCORD_GUILD_ID</code>, <code>DISCORD_ADMIN_ROLE_IDS</code>,{" "}
-              <code>SESSION_SECRET</code> and <code>APP_URL</code>. The Discord redirect URI is{" "}
-              <code>https://www.superclient.org/api/auth/callback/discord</code>. See{" "}
-              <code>.env.example</code> and the project README for the full walkthrough.
-            </div>
 
             <h2 id="support" className="scroll-mt-28">
               Support

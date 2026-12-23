@@ -9,8 +9,8 @@ import { safeNextPath } from "@/lib/session";
 import { discordAvatarUrl, displayName } from "@/lib/user";
 
 export const metadata: Metadata = {
-  title: "Admin login",
-  description: "Sign in with Discord to access the SuperClient admin area.",
+  title: "Sign in",
+  description: "Sign in to SuperClient with Discord.",
   robots: { index: false, follow: false },
 };
 
@@ -20,7 +20,7 @@ type LoginPageProps = {
 
 const errorMessages: Record<string, string> = {
   config:
-    "Discord login isn't fully configured on this deployment yet. Ask a site admin to check the environment variables.",
+    "Discord login isn't fully configured on this deployment yet. Ask a site maintainer to check the environment variables.",
   cancelled: "Discord sign-in was cancelled before it finished. Try again whenever you're ready.",
   state: "That sign-in attempt expired or couldn't be verified. Please start again.",
   discord: "Discord couldn't complete the sign-in just now. Please try again in a moment.",
@@ -61,7 +61,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               </Link>
               <span className="pill mt-5">
                 <ShieldCheck size={13} aria-hidden="true" />
-                Admin area access
+                Authorized access
               </span>
             </div>
 
@@ -78,9 +78,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     Sign in with Discord
                   </h1>
                   <p className="mx-auto mt-3 max-w-sm text-[0.93rem] leading-[1.7] text-[#9aa8c5]">
-                    This login is for the SuperClient admin area. Regular players don&apos;t need an
-                    account to use the client — only Discord members with an admin role get past{" "}
-                    <span className="font-mono text-[0.85em] text-[#bfeaff]">/admin</span>.
+                    This sign-in is for authorized team members. Regular players don&apos;t need an
+                    account to use the client. If you aren&apos;t sure whether you need this, you
+                    probably don&apos;t.
                   </p>
                 </div>
 
@@ -148,7 +148,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <a href={site.discord} target="_blank" rel="noreferrer" className="text-[#4fc3f7] underline decoration-[rgba(79,195,247,0.35)] underline-offset-2 hover:text-white">
             SuperClient Discord
           </a>{" "}
-          and that your admin role has been assigned.
+          and that your access has been assigned.
         </p>
       </div>
     </section>
@@ -193,7 +193,7 @@ function SignedInPanel({
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(255,23,68,0.3)] bg-[rgba(255,23,68,0.09)] px-2 py-0.5 text-[0.68rem] font-semibold text-[#ff9caf]">
                   <ShieldAlert size={12} aria-hidden="true" />
-                  No admin role
+                  No access
                 </span>
               )}
             </p>
@@ -204,22 +204,22 @@ function SignedInPanel({
       {session.isAdmin ? (
         <>
           <p className="mt-5 text-center text-sm leading-relaxed text-[#9fadca]">
-            You&apos;re signed in and your Discord role matches. The admin panel is ready.
+            You&apos;re signed in and your Discord role matches.
           </p>
           <Link href={destination} className="btn btn-primary mt-4 w-full">
             <LayoutDashboard size={17} aria-hidden="true" />
-            Open the admin panel
+            Continue
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </>
       ) : (
         <>
           <div className="mt-5 rounded-xl border border-[rgba(255,23,68,0.28)] bg-[rgba(255,23,68,0.08)] p-3.5 text-left">
-            <p className="text-sm font-semibold text-[#ffc2cc]">You&apos;re signed in, but not as an admin</p>
+            <p className="text-sm font-semibold text-[#ffc2cc]">You&apos;re signed in, but access isn&apos;t enabled</p>
             <p className="mt-1.5 text-[0.83rem] leading-relaxed text-[#d9a2ad]">
               This Discord account doesn&apos;t hold the <strong className="font-semibold text-white">{roleLabel}</strong>{" "}
               role in the SuperClient server{session.inGuild ? "" : ", or it isn't a member of that server"}.
-              Ask a server admin to assign the role, then sign in again.
+              Ask a team maintainer to assign the role, then sign in again.
             </p>
           </div>
           <a

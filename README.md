@@ -1,10 +1,10 @@
 # SuperClient — website
 
-The official marketing site and admin portal for **SuperClient**, a game client for **Minecraft** and **Roblox**.
+The official marketing site for **SuperClient**, a game client for **Minecraft** and **Roblox**.
 
 > SuperClient is a fast, free **game client** for Minecraft and Roblox — 35 toggleable modules, a clean in-game overlay and Discord presence, run alongside the games you already play.
 
-Live target: `https://www.superclient.org` · Admin area: `https://www.superclient.org/admin`
+Live target: `https://www.superclient.org`
 
 ---
 
@@ -16,9 +16,9 @@ Live target: `https://www.superclient.org` · Admin area: `https://www.superclie
   - *Visual overlay*: hand-drawn SVG preview of ESP boxes, tracers, nametags and HUD.
   - *Discord presence*: preview of the Rich Presence card.
 - **Module catalog** — all 35 modules with their real descriptions, filterable by category (Movement 15, Combat 1, Visual 5, Utility 14) and searchable by name/description.
-- **Documentation** (`/docs`) — overlay, modules, settings, Discord presence, add-on API, admin login.
-- **Discord OAuth login** — custom OAuth 2 flow, no NextAuth. "Login with Discord" in the header, profile dropdown with avatar/username after sign-in, sign out, and role-gated access to `/admin`.
-- **Admin area** (`/admin`) — only for members of the configured SuperClient Discord server holding at least one configured admin role. Everyone else gets a clear access-denied page.
+- **Documentation** (`/docs`) — overlay, modules, settings, Discord presence, add-on API.
+- **Discord OAuth login** — custom OAuth 2 flow, no NextAuth. Used for the unlisted team area; there is no login link anywhere on the public site, so team members open `/login` directly.
+- **Unlisted team area** (`/admin`) — only for members of the configured SuperClient Discord server holding at least one configured admin role. Everyone else gets a clear access-denied page. Neither `/admin` nor `/login` is linked from any public page, listed in `robots.txt` or the sitemap, or indexed (they send `noindex` metadata and `X-Robots-Tag` headers).
 - **Legal pages** — `/privacy`, `/terms`, custom 404.
 
 Branding is taken from the plugin: `#050510` background, `#0d0d2e` topbar, `#1a1aff` blue borders, `#4fc3f7` cyan accents, `#cc0000` / `#ff1744` red accents, the SC logo, `v1.1.1`, Fabric `1.21.11`, default GUI key `Right Shift`, and the site/Discord/GitHub links.
@@ -263,9 +263,9 @@ Or simply push to `main` once the project is connected — every push to `main` 
 ### 5. Post-deploy checklist
 
 - [ ] `https://www.superclient.org` loads over HTTPS; `https://superclient.org` redirects to `www`.
-- [ ] Signed out, `https://www.superclient.org/admin` redirects to `/login?next=/admin`.
+- [ ] Signed out, `https://www.superclient.org/admin` redirects to `/login?next=/admin`, while no public page, `robots.txt` or the sitemap mentions `/admin` or `/login`.
 - [ ] Discord login with an admin-role account lands on the `/admin` dashboard; the dashboard's **Auth health check** shows all five checks green and the callback URL `https://www.superclient.org/api/auth/callback/discord`.
-- [ ] Discord login with a non-admin account shows the access-denied page and no **Admin panel** link in the header menu.
+- [ ] Discord login with a non-admin account shows the access-denied page; the header account menu shows only the profile, Home and Sign out.
 - [ ] Sign out clears the session and the header returns to **Login with Discord**.
 - [ ] `https://www.superclient.org/robots.txt` and `/sitemap.xml` resolve and point at `www.superclient.org`.
 

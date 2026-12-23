@@ -3,7 +3,7 @@ import { site } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The terms that apply when you use the SuperClient website, admin area and community links.",
+  description: "The terms that apply when you use the SuperClient website and community links.",
   alternates: { canonical: "/terms" },
 };
 
@@ -28,15 +28,14 @@ export default function TermsPage() {
           <div className="prose-sc max-w-3xl">
             <p>
               These terms apply when you use <strong>superclient.org</strong> (the &ldquo;site&rdquo;),
-              including the admin area and any links to our Discord and GitHub. By using the site, you
-              agree to these terms. If you do not agree, please do not use the site.
+              including any links to our Discord and GitHub. By using the site, you agree to these
+              terms. If you do not agree, please do not use the site.
             </p>
 
             <h2>What SuperClient is</h2>
             <p>
               SuperClient is a game client for Minecraft and Roblox. The site exists to tell you about
-              the client, provide documentation and give authorized team members access to an admin
-              area.
+              the client and provide documentation.
             </p>
             <div className="callout">
               <strong>Built for players.</strong> SuperClient adds a clean overlay, modules, HUD
@@ -44,23 +43,23 @@ export default function TermsPage() {
               and Roblox alike.
             </div>
 
-            <h2>Accounts and admin access</h2>
+            <h2>Accounts and access</h2>
             <ul>
               <li>
                 You may browse the site without an account. Signing in uses Discord OAuth and is
                 intended for team members.
               </li>
               <li>
-                Admin access is granted at sign-in when your Discord account is a member of the
-                configured SuperClient server and holds one of the configured admin roles.
+                Access to restricted parts of the site is granted at sign-in when your Discord account
+                is a member of the configured SuperClient server and holds one of the required roles.
               </li>
               <li>
                 You are responsible for your Discord account and for keeping your access secure. Do
-                not share admin access or attempt to bypass the role check.
+                not share your access or attempt to bypass the role check.
               </li>
               <li>
-                We may change, limit, suspend or revoke access to the admin area at any time, for any
-                reason, including if a role is removed or these terms are breached.
+                We may change, limit, suspend or revoke access to restricted parts of the site at any
+                time, for any reason, including if a role is removed or these terms are breached.
               </li>
             </ul>
 
@@ -68,7 +67,7 @@ export default function TermsPage() {
             <p>When using the site, you agree not to:</p>
             <ul>
               <li>Probe, scan, disrupt or overload the site or its authentication flow;</li>
-              <li>Attempt to access the admin area without the required Discord role, or use another person&apos;s session;</li>
+              <li>Attempt to access restricted parts of the site without the required Discord role, or use another person&apos;s session;</li>
               <li>Upload or transmit malicious code, spam or unlawful content through any site feature;</li>
               <li>Misrepresent your affiliation with SuperClient or use the site for fraudulent purposes;</li>
               <li>Violate any law or the rights of others.</li>

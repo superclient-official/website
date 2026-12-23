@@ -404,6 +404,19 @@ button, a {
   .nav-desktop {
     display: flex;
   }
+
+  .site-header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .brand {
+    justify-self: start;
+  }
+
+  .auth-slot {
+    justify-self: end;
+  }
 }
 
 .nav-link {
@@ -429,23 +442,6 @@ button, a {
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
-}
-
-.login-header-btn {
-  min-height: 2.55rem;
-  padding: 0.55rem 0.95rem;
-  font-size: 0.83rem;
-  border-radius: 0.72rem;
-}
-
-.login-header-btn .login-long {
-  display: none;
-}
-
-@media (min-width: 430px) {
-  .login-header-btn .login-long {
-    display: inline;
-  }
 }
 
 .account-button {

@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Home, LayoutDashboard, LogOut, Menu, ShieldCheck, X } from "lucide-react";
-import { DiscordIcon } from "@/components/icons";
+import { ChevronDown, Home, LogOut, Menu, X } from "lucide-react";
 import { navLinks } from "@/lib/content";
 import type { Session } from "@/lib/session";
 import { discordAvatarUrl, displayName } from "@/lib/user";
@@ -153,34 +152,9 @@ export function SiteHeader({ session }: SiteHeaderProps) {
                         <p className="truncate font-mono text-[0.7rem] text-[#8fa0c2]">@{session.username}</p>
                       </div>
                     </div>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                      {session.isAdmin ? (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[rgba(43,213,118,0.3)] bg-[rgba(43,213,118,0.1)] px-1.5 py-0.5 text-[0.64rem] font-semibold text-[#7ce8ad]">
-                          <ShieldCheck size={12} aria-hidden="true" />
-                          Admin access
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded-md border border-[rgba(255,23,68,0.28)] bg-[rgba(255,23,68,0.08)] px-1.5 py-0.5 text-[0.64rem] font-semibold text-[#ff9caf]">
-                          No admin role
-                        </span>
-                      )}
-                      <span className="font-mono text-[0.62rem] uppercase tracking-[0.08em] text-[#6f7d9b]">
-                        Signed in with Discord
-                      </span>
-                    </div>
                   </div>
 
                   <div className="p-1.5">
-                    {session.isAdmin ? (
-                      <Link href="/admin" className="menu-item" role="menuitem" onClick={() => setAccountOpen(false)}>
-                        <LayoutDashboard size={16} aria-hidden="true" />
-                        Admin panel
-                      </Link>
-                    ) : (
-                      <p className="px-2.5 py-2 text-[0.76rem] leading-relaxed text-[#7d8ba9]">
-                        An admin role in the SuperClient Discord is required to open the admin panel.
-                      </p>
-                    )}
                     <Link href="/" className="menu-item" role="menuitem" onClick={() => setAccountOpen(false)}>
                       <Home size={16} aria-hidden="true" />
                       Home
@@ -195,14 +169,7 @@ export function SiteHeader({ session }: SiteHeaderProps) {
                 </div>
               ) : null}
             </div>
-          ) : (
-            <Link href="/login?next=/admin" className="btn btn-discord login-header-btn">
-              <DiscordIcon className="text-base" />
-              <span>
-                Login<span className="login-long"> with</span> Discord
-              </span>
-            </Link>
-          )}
+          ) : null}
 
           <button
             type="button"
@@ -252,16 +219,10 @@ export function SiteHeader({ session }: SiteHeaderProps) {
                   </div>
                 </div>
                 <div className="mt-4 grid gap-2">
-                  {session.isAdmin ? (
-                    <Link href="/admin" className="btn btn-primary w-full" onClick={closeMobile}>
-                      <LayoutDashboard size={16} aria-hidden="true" />
-                      Open admin panel
-                    </Link>
-                  ) : (
-                    <p className="rounded-lg border border-[rgba(255,23,68,0.24)] bg-[rgba(255,23,68,0.07)] px-3 py-2 text-xs leading-relaxed text-[#ffabba]">
-                      This Discord account doesn&apos;t have an admin role in the SuperClient server.
-                    </p>
-                  )}
+                  <Link href="/" className="btn btn-ghost w-full" onClick={closeMobile}>
+                    <Home size={16} aria-hidden="true" />
+                    Home
+                  </Link>
                   <form action="/api/auth/logout" method="post">
                     <button type="submit" className="btn btn-danger w-full">
                       <LogOut size={16} aria-hidden="true" />
@@ -270,12 +231,7 @@ export function SiteHeader({ session }: SiteHeaderProps) {
                   </form>
                 </div>
               </div>
-            ) : (
-              <Link href="/login?next=/admin" className="btn btn-discord w-full" onClick={closeMobile}>
-                <DiscordIcon className="text-base" />
-                Login with Discord
-              </Link>
-            )}
+            ) : null}
           </div>
 
           <p className="mt-6 text-center font-mono text-[0.66rem] uppercase tracking-[0.14em] text-[#6f7d9b]">

@@ -15,7 +15,6 @@ const productLinks = [
 const communityLinks = [
   { label: "Discord server", href: site.discord, external: true },
   { label: "GitHub organization", href: site.github, external: true },
-  { label: "Admin login", href: "/login?next=/admin" },
 ];
 
 const legalLinks = [
