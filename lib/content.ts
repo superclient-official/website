@@ -1,9 +1,9 @@
 export const site = {
   name: "SuperClient",
   url: "https://www.superclient.org",
-  title: "SuperClient — Minecraft & Roblox game client",
+  title: "SuperClient — Minecraft game client",
   description:
-    "SuperClient is a fast, free game client for Minecraft and Roblox with 35 toggleable modules, a clean in-game overlay and Discord presence.",
+    "SuperClient is a fast, free Minecraft game client with 35 toggleable modules, a clean in-game overlay and Discord presence. A Roblox client is in development.",
   discord: "https://discord.gg/superclient",
   github: "https://github.com/superclient-official",
   version: "1.1.1",
@@ -113,7 +113,7 @@ export const categoryCounts = categoryOrder.reduce(
 
 export const stats = [
   { value: String(modules.length), label: "toggleable modules" },
-  { value: "2", label: "games supported" },
+  { value: "1", label: "game live · Roblox next" },
   { value: `v${site.version}`, label: "current client build" },
 ] as const;
 
@@ -121,17 +121,17 @@ export const faqs = [
   {
     question: "What exactly is SuperClient?",
     answer:
-      "SuperClient is a game client: software you run alongside Minecraft or Roblox to add a cleaner overlay and extra modules. For Minecraft it's a Fabric client with a draggable in-game menu, keybinds, per-module settings, HUD elements, visual overlays and Discord Rich Presence.",
+      "SuperClient is a game client: software you run alongside Minecraft to add a cleaner overlay and extra modules. It's a Fabric client with a draggable in-game menu, keybinds, per-module settings, HUD elements, visual overlays and Discord Rich Presence. A Roblox client is in development.",
   },
   {
     question: "Which games and versions are supported?",
     answer:
-      "SuperClient supports Minecraft and Roblox. The current Minecraft build is v1.1.1 on Fabric for Minecraft 1.21.11. For the Roblox build, other Minecraft versions and the latest downloads, head to our Discord — builds and support live there.",
+      "SuperClient currently supports Minecraft only. The current build is v1.1.1 on Fabric for Minecraft 1.21.11. A Roblox client is in development and has no release date yet. For other Minecraft versions and the latest downloads, head to our Discord — builds and updates live there.",
   },
   {
     question: "How much does SuperClient cost?",
     answer:
-      "SuperClient is free to use. Join the Discord and grab the build for your platform — sharing feedback and hanging out in the community is the best way to support the project.",
+      "SuperClient is free to use. Join the Discord and grab the Minecraft build — sharing feedback and hanging out in the community is the best way to support the project.",
   },
   {
     question: "How do I open the SuperClient menu?",

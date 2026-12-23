@@ -101,14 +101,14 @@ export default function DocsPage() {
               Getting started
             </h2>
             <p>
-              SuperClient is a <strong>game client</strong> for Minecraft and Roblox. It runs on your
-              PC alongside the games you already play and adds a clean in-game overlay, modules, HUD
-              elements and Discord presence.
+              SuperClient is a <strong>game client</strong> for Minecraft. It runs on your PC alongside
+              the game and adds a clean in-game overlay, modules, HUD elements and Discord presence.
+              A Roblox client is in development and isn&apos;t released yet.
             </p>
             <div className="callout">
               <strong>Before you install.</strong> Make sure you have Minecraft {site.minecraftVersion}{" "}
               and Fabric Loader {site.fabricVersion} ready, then grab the latest SuperClient build
-              from our Discord. The Roblox build is available there too.
+              from our Discord.
             </div>
             <ul>
               <li>
@@ -116,8 +116,8 @@ export default function DocsPage() {
                 Minecraft {site.minecraftVersion} (Fabric Loader {site.fabricVersion}).
               </li>
               <li>
-                <strong>Roblox:</strong> the SuperClient Roblox build is distributed through our
-                Discord. Join the server and check the builds channel.
+                <strong>Roblox:</strong> in development — not released yet. Join the Discord to hear
+                when it drops.
               </li>
               <li>
                 <strong>Opening the menu:</strong> press <code>{site.openMenuKey}</code> in game.

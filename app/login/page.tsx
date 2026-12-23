@@ -135,7 +135,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     Back to superclient.org
                   </Link>
                   <p className="font-mono text-[0.64rem] uppercase tracking-[0.12em] text-[#6d7b99]">
-                    Minecraft + Roblox game client
+                    Minecraft game client
                   </p>
                 </div>
               </>

@@ -1,8 +1,8 @@
 # SuperClient — website
 
-The official marketing site for **SuperClient**, a game client for **Minecraft** and **Roblox**.
+The official marketing site for **SuperClient**, a game client for **Minecraft** (with a **Roblox** client in development).
 
-> SuperClient is a fast, free **game client** for Minecraft and Roblox — 35 toggleable modules, a clean in-game overlay and Discord presence, run alongside the games you already play.
+> SuperClient is a fast, free **Minecraft game client** — 35 toggleable modules, a clean in-game overlay and Discord presence, run alongside the game you already play. A Roblox client is in development.
 
 Live target: `https://www.superclient.org`
 
@@ -10,7 +10,7 @@ Live target: `https://www.superclient.org`
 
 ## What's in here
 
-- **Marketing home page** — hero with an interactive 3D ASCII SuperClient logo you can drag to rotate (arrow keys work too), feature grid, interactive client showcase, filterable/searchable catalog of all 35 real modules, Minecraft + Roblox platform cards, FAQ, rotating-word CTA.
+- **Marketing home page** — hero with an interactive 3D ASCII SuperClient logo you can drag to rotate (arrow keys work too), feature grid, interactive client showcase, filterable/searchable catalog of all 35 real modules, Minecraft and Roblox (in development) platform cards, FAQ, rotating-word CTA.
 - **Interactive client showcase** — three tabs:
   - *Client menu*: clickable mock of the in-game overlay (tabs, search, toggleable module rows, settings).
   - *Visual overlay*: hand-drawn SVG preview of ESP boxes, tracers, nametags and HUD.
@@ -294,7 +294,7 @@ The app also runs on any other Node host that supports Next.js 16 (`npm run buil
 ## Content & assets
 
 - Module list and counts (Movement 15, Combat 1, Visual 5, Utility 14) come from the plugin source in the parent repo; Minecraft build `v1.1.1` on Fabric `1.21.11`, default GUI key `Right Shift`.
-- Roblox copy is intentionally general — the Roblox build is distributed through Discord.
+- Roblox copy presents the client as in development — it has not been released yet; release updates are announced in Discord.
 - Logo, icons and the Open Graph image (`1200×630`) were derived from the plugin's logo and live in `public/` and `app/`.
 - Site links: `https://superclient.org`, `https://discord.gg/superclient`, `https://github.com/superclient-official`.
 

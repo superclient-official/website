@@ -35,7 +35,7 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-[#8f9dba]">
-              The Minecraft &amp; Roblox game client with 35 modules, a clean overlay and Discord presence.
+              The Minecraft game client with 35 modules, a clean overlay and Discord presence. Roblox client in development.
             </p>
             <div className="mt-5 flex items-center gap-2.5">
               <a
@@ -67,7 +67,7 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col gap-3 border-t border-[rgba(79,195,247,0.1)] pt-6 text-xs text-[#7685a3] md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} SuperClient. All rights reserved.</p>
           <p className="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#6b7a99]">
-            Game client for Minecraft &amp; Roblox
+            Minecraft game client · Roblox in development
           </p>
         </div>
         <p className="mt-3 text-[0.7rem] leading-relaxed text-[#5f6d8b]">

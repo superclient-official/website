@@ -29,8 +29,8 @@ export default function PrivacyPage() {
             <p>
               This policy explains what information is handled when you visit{" "}
               <strong>superclient.org</strong> (the &ldquo;site&rdquo;) and when you choose to sign in
-              with Discord. SuperClient is a game client for Minecraft and Roblox, and this site
-              does not process game accounts, payments or in-game data.
+              with Discord. SuperClient is a game client for Minecraft (with a Roblox client in
+              development), and this site does not process game accounts, payments or in-game data.
             </p>
 
             <h2>Information we handle</h2>

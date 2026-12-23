@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Blocks,
   Check,
+  Clock,
   Eye,
   Gamepad2,
   Github,
@@ -24,7 +25,7 @@ import { RotatingWord } from "@/components/rotating-word";
 import { categoryCounts, categoryOrder, faqs, modules, site, stats } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "SuperClient — Minecraft & Roblox game client",
+  title: "SuperClient — Minecraft game client",
   description: site.description,
   alternates: { canonical: "/" },
 };
@@ -39,8 +40,8 @@ type Feature = {
 const features: Feature[] = [
   {
     icon: Gamepad2,
-    title: "Built for two games",
-    copy: "One client for Minecraft and Roblox. The same SuperClient look, the same module philosophy and the same Discord community — whichever game you're loading up.",
+    title: "Built for Minecraft first",
+    copy: "A lightweight Fabric client for Minecraft with 35 modules, a clean overlay and Discord presence. A Roblox client is in development — same team, same community.",
   },
   {
     icon: Layers,
@@ -93,7 +94,7 @@ export default function HomePage() {
                     <span className="ping-soft absolute inline-flex h-full w-full rounded-full bg-[#4fc3f7]" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4fc3f7]" />
                   </span>
-                  Minecraft + Roblox client
+                  Minecraft client
                 </span>
                 <span className="whitespace-nowrap">
                   <span className="text-[#5f6d8c]">/</span>{" "}
@@ -102,13 +103,14 @@ export default function HomePage() {
               </div>
 
               <h1 className="hero-title animate-rise delay-1">
-                Minecraft &amp; Roblox clients that <span className="text-gradient">actually hit.</span>
+                A Minecraft client that <span className="text-gradient">actually hits.</span>
               </h1>
 
               <p className="hero-sub animate-rise delay-2">
-                <strong>SuperClient</strong> is a fast, free game client for Minecraft and Roblox — 35
-                toggleable modules, a clean in-game overlay and Discord presence, all in one place.
-                Launch your game, press Right Shift, and everything you need is one search away.
+                <strong>SuperClient</strong> is a fast, free game client for Minecraft — 35 toggleable
+                modules, a clean in-game overlay and Discord presence, all in one place. Launch your
+                game, press Right Shift, and everything you need is one search away. A Roblox client
+                is on the way.
               </p>
 
               <div className="mt-8 flex flex-wrap gap-3 animate-rise delay-3">
@@ -158,7 +160,7 @@ export default function HomePage() {
             <p className="section-copy mt-5">
               A game client should feel fast, look clean and stay out of your way. SuperClient
               strips away the clunky menus and gives you the toggles, visuals and feedback you
-              actually want — for Minecraft and Roblox.
+              actually want — for Minecraft today, with Roblox on the way.
             </p>
           </div>
 
@@ -256,11 +258,11 @@ export default function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow eyebrow-center">The platforms</p>
             <h2 className="section-title mt-4">
-              One client. <span className="text-gradient">Two games.</span>
+              Minecraft today. <span className="text-gradient">Roblox next.</span>
             </h2>
             <p className="section-copy mx-auto mt-5 max-w-xl">
-              Whether you&apos;re loading up a Minecraft world or hopping into Roblox, SuperClient
-              is built to be the only client you need open.
+              SuperClient is live for Minecraft right now. The Roblox client is still in development
+              — join the Discord to hear when it drops.
             </p>
           </div>
 
@@ -322,40 +324,40 @@ export default function HomePage() {
                   <Gamepad2 size={22} aria-hidden="true" />
                 </span>
                 <div className="flex flex-wrap justify-end gap-2">
-                  <span className="pill">Roblox client</span>
-                  <span className="pill">Builds via Discord</span>
+                  <span className="pill">In development</span>
+                  <span className="pill">Not released yet</span>
                 </div>
               </div>
               <div>
                 <h3 className="font-display text-[1.85rem] font-bold text-white">Roblox</h3>
                 <p className="mt-3 text-[0.96rem] leading-[1.75] text-[#9eacc8]">
-                  SuperClient supports Roblox too. The Roblox build lives in the same Discord, with
-                  the same team behind it and the same community around it — no second launcher,
-                  no separate account to babysit.
+                  The Roblox client isn&apos;t out yet. It&apos;s in active development from the same
+                  team, with the same SuperClient look and module philosophy. There&apos;s no release
+                  date to announce — updates will land in the Discord first.
                 </p>
               </div>
               <ul className="platform-list">
                 <li>
-                  <Check size={15} aria-hidden="true" />
-                  SuperClient for Roblox, from the same team
+                  <Clock size={15} aria-hidden="true" />
+                  In development — no Roblox build is available yet
                 </li>
                 <li>
-                  <Check size={15} aria-hidden="true" />
-                  Latest Roblox builds and updates posted in Discord
+                  <Clock size={15} aria-hidden="true" />
+                  Same team and module philosophy as the Minecraft client
                 </li>
                 <li>
-                  <Check size={15} aria-hidden="true" />
+                  <Clock size={15} aria-hidden="true" />
+                  Release updates announced in Discord first
+                </li>
+                <li>
+                  <Clock size={15} aria-hidden="true" />
                   One community for Minecraft, Roblox and everything in between
-                </li>
-                <li>
-                  <Check size={15} aria-hidden="true" />
-                  Support straight from the people building it
                 </li>
               </ul>
               <div className="mt-auto flex flex-wrap gap-3 pt-1">
                 <a href={site.discord} target="_blank" rel="noreferrer" className="btn btn-red">
                   <DiscordIcon className="text-base" />
-                  Get the Roblox build
+                  Get Roblox updates
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </div>
@@ -446,7 +448,7 @@ export default function HomePage() {
               </a>
             </div>
             <p className="relative mt-6 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-[#71809e]">
-              Minecraft + Roblox · 35 modules · Free game client
+              Minecraft · 35 modules · Free game client
             </p>
           </div>
         </div>

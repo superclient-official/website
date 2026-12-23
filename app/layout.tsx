@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   keywords: [
     "SuperClient",
     "Minecraft client",
-    "Roblox client",
+    "Roblox client (in development)",
     "Fabric client",
     "Minecraft 1.21.11",
     "game client",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "SuperClient — Minecraft & Roblox game client.",
+        alt: "SuperClient — Minecraft game client.",
       },
     ],
   },

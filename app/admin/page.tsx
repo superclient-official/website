@@ -285,7 +285,7 @@ function AdminDashboard({ session, authState }: { session: Session; authState: A
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard label="Modules in current build" value={String(modules.length)} hint={`Across ${categoryOrder.length} categories`} icon={<Layers size={18} aria-hidden="true" />} />
               <StatCard label="Minecraft build" value={`v${site.version}`} hint={`Fabric · ${site.minecraftVersion}`} icon={<Blocks size={18} aria-hidden="true" />} />
-              <StatCard label="Platforms" value="2" hint="Minecraft + Roblox" icon={<ShieldCheck size={18} aria-hidden="true" />} />
+              <StatCard label="Platforms live" value="1" hint="Minecraft · Roblox in development" icon={<ShieldCheck size={18} aria-hidden="true" />} />
               <StatCard label="Session expires" value={new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(session.exp * 1000))} hint={expiry.split(", ").slice(-2).join(", ")} icon={<Clock size={18} aria-hidden="true" />} />
             </div>
 

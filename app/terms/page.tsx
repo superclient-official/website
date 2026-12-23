@@ -34,13 +34,12 @@ export default function TermsPage() {
 
             <h2>What SuperClient is</h2>
             <p>
-              SuperClient is a game client for Minecraft and Roblox. The site exists to tell you about
-              the client and provide documentation.
+              SuperClient is a game client for Minecraft. A Roblox client is in development. The site
+              exists to tell you about the client and provide documentation.
             </p>
             <div className="callout">
               <strong>Built for players.</strong> SuperClient adds a clean overlay, modules, HUD
-              elements and Discord presence on top of the games you already play — for Minecraft
-              and Roblox alike.
+              elements and Discord presence on top of the game you already play.
             </div>
 
             <h2>Accounts and access</h2>
