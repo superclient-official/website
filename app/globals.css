@@ -735,33 +735,6 @@ button, a {
   opacity: 0;
 }
 
-.logo-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 1.25%;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.8rem;
-  border: 1px solid rgba(79, 195, 247, 0.18);
-  border-radius: 999px;
-  background: rgba(7, 7, 24, 0.72);
-  color: #91a5c8;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-  backdrop-filter: blur(10px);
-  transform: translateX(-50%);
-}
-
-.logo-hint svg {
-  color: var(--cyan);
-}
-
 /* --------------------------------------------------------------------------
    Client window mock (shared by showcase + mini cards)
    -------------------------------------------------------------------------- */

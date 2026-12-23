@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Rotate3d } from "lucide-react";
 
 /**
  * The hero centrepiece: the SuperClient logo, sampled from /logo.png into a
@@ -588,10 +587,6 @@ export function HeroLogo3D() {
         role="img"
         aria-label="3D SuperClient logo made of glowing pixels. Drag with the mouse or use the arrow keys to rotate it."
       />
-      <div className="logo-hint" aria-hidden="true">
-        <Rotate3d size={13} />
-        Drag to spin
-      </div>
     </div>
   );
 }
