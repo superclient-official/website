@@ -38,7 +38,6 @@ const apiExample = `public final class MySuperClientAddon implements SuperClient
         api.registerModule(new MyModule());
         api.openWindow("socials");
 
-        // Add /superclient hello [name] and its alias /superclient hi
         api.registerCommand(SuperClientCommand.builder("hello")
                 .description("Say hello")
                 .alias("hi")
@@ -57,7 +56,6 @@ const commandExample = `api.registerCommand(SuperClientCommand.builder("hello")
         })
         .build());
 
-// Shorthand when you only need a name, description and executor:
 api.registerCommand("ping", "Show your connection status", ctx -> {
     ctx.reply("Pong! You are " + ctx.minecraft().getCurrentServer().ip + ".");
 });`;
