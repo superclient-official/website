@@ -141,7 +141,7 @@ export const faqs = [
   {
     question: "Does it work alongside other Fabric mods?",
     answer:
-      "Yes. The Minecraft client is built on Fabric and can run alongside other Fabric mods. It also exposes an entrypoint API (SuperClientAPI) so add-on mods can register categories, modules, windows and screens.",
+      "Yes. The Minecraft client is built on Fabric and can run alongside other Fabric mods. It also exposes an entrypoint API (SuperClientAPI) so add-on mods can register categories, modules, windows, screens and /superclient chat commands.",
   },
   {
     question: "Where do I get builds and support?",

@@ -10,13 +10,14 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "How to use SuperClient: opening the overlay, modules, settings, Discord presence and the add-on API.",
+    "How to use SuperClient: opening the overlay, chat commands, modules, settings, Discord presence and the add-on API.",
   alternates: { canonical: "/docs" },
 };
 
 const toc = [
   { id: "getting-started", label: "Getting started" },
   { id: "overlay", label: "Opening the overlay" },
+  { id: "commands", label: "Chat commands" },
   { id: "modules", label: "Modules" },
   { id: "settings", label: "Settings" },
   { id: "discord-presence", label: "Discord presence" },
@@ -36,8 +37,30 @@ const apiExample = `public final class MySuperClientAddon implements SuperClient
         api.registerCategory("myaddon", "My Addon", "*");
         api.registerModule(new MyModule());
         api.openWindow("socials");
+
+        // Add /superclient hello [name] and its alias /superclient hi
+        api.registerCommand(SuperClientCommand.builder("hello")
+                .description("Say hello")
+                .alias("hi")
+                .executor(ctx -> ctx.reply("Hello, " + ctx.arg(0, "world") + "!"))
+                .build());
     }
 }`;
+
+const commandExample = `api.registerCommand(SuperClientCommand.builder("hello")
+        .description("Say hello")
+        .usage("/superclient hello [name]")
+        .alias("hi")
+        .executor(ctx -> {
+            String target = ctx.arg(0, "world");
+            ctx.reply("Hello, " + target + "!");
+        })
+        .build());
+
+// Shorthand when you only need a name, description and executor:
+api.registerCommand("ping", "Show your connection status", ctx -> {
+    ctx.reply("Pong! You are " + ctx.minecraft().getCurrentServer().ip + ".");
+});`;
 
 export default async function DocsPage() {
   const config = await getSiteConfig();
@@ -59,8 +82,9 @@ export default async function DocsPage() {
               SuperClient <span className="text-gradient">documentation.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-[1.02rem] leading-[1.8] text-[#9fadca]">
-              Everything you need to go from download to fully configured: the overlay, all{" "}
-              {config.moduleCount} modules, settings, Discord Rich Presence and add-ons.
+              Everything you need to go from download to fully configured: the overlay, chat
+              commands, all {config.moduleCount} modules, settings, Discord Rich Presence and
+              add-ons.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href={site.discord} target="_blank" rel="noreferrer" className="btn btn-discord btn-sm">
@@ -170,6 +194,36 @@ export default async function DocsPage() {
               </li>
             </ul>
 
+            <h2 id="commands" className="scroll-mt-28">
+              Chat commands
+            </h2>
+            <p>
+              SuperClient has client-side chat commands. Open chat and type{" "}
+              <code>/superclient &lt;command&gt;</code> (or the short form{" "}
+              <code>/sc &lt;command&gt;</code>). Commands run locally, are never sent to the server,
+              and work in any world or server.
+            </p>
+            <ul>
+              <li>
+                <code>/superclient help</code> — list every available command, including commands
+                added by other mods.
+              </li>
+              <li>
+                <code>/superclient help &lt;command&gt;</code> — show a command&apos;s usage and
+                aliases.
+              </li>
+              <li>
+                <code>/superclient link &lt;code&gt;</code> — link the Minecraft account you are
+                playing on to your Discord account, using a one-time code from your{" "}
+                <Link href="/dashboard">dashboard</Link>.
+              </li>
+            </ul>
+            <p>
+              Arguments are split on spaces. Wrap text in double quotes to keep it together as one
+              argument (<code>/superclient hello &quot;big world&quot;</code>). Add-on mods can
+              register their own commands through the <a href="#addons">Add-on API</a>.
+            </p>
+
             <h2 id="modules" className="scroll-mt-28">
               Modules
             </h2>
@@ -268,12 +322,52 @@ export default async function DocsPage() {
             </pre>
             <p>
               Then implement <code>SuperClientEntrypoint</code> and use{" "}
-              <code>SuperClientAPI</code> to register categories, modules, windows or screens, open
-              windows, or read the client version and open-GUI key:
+              <code>SuperClientAPI</code> to register categories, modules, windows, screens or chat
+              commands, open windows, or read the client version and open-GUI key:
             </p>
             <pre className="code-block">
               <code>{apiExample}</code>
             </pre>
+            <h3>Command API</h3>
+            <p>
+              <code>api.registerCommand(...)</code> adds a command under{" "}
+              <code>/superclient &lt;name&gt;</code> (and <code>/sc</code>). A command has a name
+              (1–32 characters: a–z, 0–9, <code>_</code>, <code>-</code>), an optional description
+              and usage line, optional aliases, and an executor. Names and aliases must be unique —
+              registering a duplicate throws <code>IllegalArgumentException</code>, which SuperClient
+              logs without stopping your mod.
+            </p>
+            <pre className="code-block">
+              <code>{commandExample}</code>
+            </pre>
+            <p>
+              The executor receives a <code>CommandContext</code>:
+            </p>
+            <ul>
+              <li>
+                <code>ctx.args()</code>, <code>ctx.arg(i)</code>, <code>ctx.arg(i, fallback)</code>,{" "}
+                <code>ctx.argCount()</code>, <code>ctx.joinedArgs(from)</code> and{" "}
+                <code>ctx.rawArgs()</code> read the arguments the player typed.
+              </li>
+              <li>
+                <code>ctx.reply(text)</code> sends a <code>[SuperClient]</code> chat line to the
+                player; <code>ctx.sendUsage()</code> prints the command&apos;s usage line.{" "}
+                <code>ctx.reply</code> is safe to call from background threads.
+              </li>
+              <li>
+                <code>ctx.label()</code> is the name or alias the player used,{" "}
+                <code>ctx.command()</code> is the registered command, and{" "}
+                <code>ctx.minecraft()</code> is the <code>Minecraft</code> client instance.
+              </li>
+            </ul>
+            <p>
+              Use <code>api.unregisterCommand(nameOrAlias)</code> to remove a command,{" "}
+              <code>api.getCommand(nameOrAlias)</code> to look one up and{" "}
+              <code>api.getCommands()</code> to list them. Built-in commands (<code>help</code> and{" "}
+              <code>link</code>) are registered before add-ons load. If an executor throws, the
+              error is logged and the player sees a short failure message instead of the chat
+              closing silently.
+            </p>
             <p>
               If an add-on throws while initializing, SuperClient logs the error and keeps loading
               the rest of your mods.
