@@ -16,6 +16,8 @@ export type TrackedServer = {
   /** Only kept when action is `webhook`. Never exposed on the public endpoint. */
   webhookUrl: string;
   note: string;
+  /** Discord user IDs allowed to view this server's connection history in their dashboard. */
+  viewers: string[];
 };
 
 export type SiteConfig = {
@@ -45,6 +47,8 @@ export const TRACKED_SERVER_ACTIONS: readonly TrackedServerAction[] = ["none", "
 export const MAX_TRACKED_SERVERS = 200;
 export const MAX_MODULE_COUNT = 999;
 export const MAX_CATEGORY_COUNT = 99;
+export const MAX_SERVER_VIEWERS = 25;
+export const DISCORD_ID_PATTERN = /^\d{17,20}$/;
 
 const VERSION_PATTERN = /^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$/;
 const HOST_PATTERN = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/;
@@ -146,6 +150,28 @@ function newId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `srv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function validateViewers(value: unknown, label: string): string[] {
+  if (value === undefined || value === null || value === "") return [];
+  let raw: unknown[];
+  if (Array.isArray(value)) raw = value;
+  else if (typeof value === "string") raw = value.split(/[\s,]+/);
+  else throw new ConfigValidationError(`${label} viewers must be a list of Discord user IDs.`);
+
+  const viewers: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string") {
+      throw new ConfigValidationError(`${label} viewers must be Discord user IDs (17–20 digits).`);
+    }
+    const id = entry.trim();
+    if (!id) continue;
+    if (!DISCORD_ID_PATTERN.test(id)) {
+      throw new ConfigValidationError(`${label} viewers must be Discord user IDs (17–20 digits).`);
+    }
+    if (!viewers.includes(id)) viewers.push(id);
+  }
+  return viewers;
+}
+
 function validateTrackedServer(input: unknown, index: number, usedIds: Set<string>): TrackedServer {
   const label = `Server ${index + 1}`;
   if (!isRecord(input)) throw new ConfigValidationError(`${label} is invalid.`);
@@ -174,11 +200,16 @@ function validateTrackedServer(input: unknown, index: number, usedIds: Set<strin
 
   const note = typeof input.note === "string" ? input.note.trim().slice(0, 120) : "";
 
+  const viewers = validateViewers(input.viewers, label);
+  if (viewers.length > MAX_SERVER_VIEWERS) {
+    throw new ConfigValidationError(`${label} can have at most ${MAX_SERVER_VIEWERS} history viewers.`);
+  }
+
   let id = typeof input.id === "string" ? input.id.trim().slice(0, 64) : "";
   if (!id || usedIds.has(id)) id = newId();
   usedIds.add(id);
 
-  return { id, host: parsed.host, port, action, webhookUrl, note };
+  return { id, host: parsed.host, port, action, webhookUrl, note, viewers };
 }
 
 /** Validates untrusted admin input and returns a clean config (without timestamps). */

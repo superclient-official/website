@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        source: "/dashboard/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
         source: "/login/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

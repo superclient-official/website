@@ -126,9 +126,9 @@ test("rejects invalid config payloads", () => {
 
 test("matches tracked servers by host and prefers exact port rules", () => {
   const servers: SiteConfig["trackedServers"] = [
-    { id: "1", host: "play.example.com", port: null, action: "cancel", webhookUrl: "", note: "" },
-    { id: "2", host: "play.example.com", port: 25565, action: "webhook", webhookUrl: webhook, note: "" },
-    { id: "3", host: "mc.example.org", port: 25565, action: "none", webhookUrl: "", note: "" },
+    { id: "1", host: "play.example.com", port: null, action: "cancel", webhookUrl: "", note: "", viewers: [] },
+    { id: "2", host: "play.example.com", port: 25565, action: "webhook", webhookUrl: webhook, note: "", viewers: [] },
+    { id: "3", host: "mc.example.org", port: 25565, action: "none", webhookUrl: "", note: "", viewers: [] },
   ];
 
   assert.equal(findTrackedServer(servers, "PLAY.EXAMPLE.COM", 25565)?.id, "2");
@@ -142,7 +142,7 @@ test("public config strips webhook URLs and notes", () => {
   const config: SiteConfig = {
     ...DEFAULT_SITE_CONFIG,
     trackedServers: [
-      { id: "1", host: "play.example.com", port: 25565, action: "webhook", webhookUrl: webhook, note: "secret note" },
+      { id: "1", host: "play.example.com", port: 25565, action: "webhook", webhookUrl: webhook, note: "secret note", viewers: ["111111111111111111"] },
     ],
     updatedAt: "2026-12-23T12:00:00.000Z",
     updatedBy: "matu",
@@ -154,6 +154,53 @@ test("public config strips webhook URLs and notes", () => {
   assert.equal(JSON.stringify(publicConfig).includes("webhooks"), false);
   assert.equal(JSON.stringify(publicConfig).includes("secret note"), false);
   assert.equal(JSON.stringify(publicConfig).includes("matu"), false);
+  // Viewer grants are private too.
+  assert.equal(JSON.stringify(publicConfig).includes("111111111111111111"), false);
+});
+
+test("validates tracked-server history viewers", () => {
+  const base = { version: "1.0.0", moduleCount: 35, categoryCount: 4 };
+  const ok = validateSiteConfigInput({
+    ...base,
+    trackedServers: [
+      { host: "play.example.com", action: "none", viewers: "111111111111111111, 222222222222222222 111111111111111111" },
+      { host: "mc.example.org", action: "cancel", viewers: ["333333333333333333"] },
+    ],
+  });
+  assert.deepEqual(ok.trackedServers[0].viewers, ["111111111111111111", "222222222222222222"]);
+  assert.deepEqual(ok.trackedServers[1].viewers, ["333333333333333333"]);
+
+  // Older stored configs without viewers default to an empty list.
+  const legacy = configFromStored({
+    version: "1.0.0",
+    moduleCount: 35,
+    categoryCount: 4,
+    trackedServers: [{ host: "play.example.com", action: "none" }],
+  });
+  assert.deepEqual(legacy.trackedServers[0].viewers, []);
+
+  assert.throws(
+    () =>
+      validateSiteConfigInput({
+        ...base,
+        trackedServers: [{ host: "play.example.com", action: "none", viewers: ["not-a-discord-id"] }],
+      }),
+    /Discord user IDs/,
+  );
+  assert.throws(
+    () =>
+      validateSiteConfigInput({
+        ...base,
+        trackedServers: [
+          {
+            host: "play.example.com",
+            action: "none",
+            viewers: Array.from({ length: 26 }, (_, i) => String(100000000000000000n + BigInt(i))),
+          },
+        ],
+      }),
+    /at most 25/,
+  );
 });
 
 test("rebuilds a stored config and keeps timestamps", () => {
@@ -172,7 +219,7 @@ test("rebuilds a stored config and keeps timestamps", () => {
 });
 
 test("builds join decisions and webhook payloads", () => {
-  const tracked = { id: "1", host: "play.example.com", port: 25565, action: "cancel" as const, webhookUrl: "", note: "" };
+  const tracked = { id: "1", host: "play.example.com", port: 25565, action: "cancel" as const, webhookUrl: "", note: "", viewers: [] };
   assert.equal(decisionForTrackedServer(null).tracked, false);
   assert.equal(decisionForTrackedServer(null).action, "none");
   assert.match(decisionForTrackedServer(null).message, /can connect/i);

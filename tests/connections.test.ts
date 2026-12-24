@@ -21,6 +21,7 @@ const tracked: TrackedServer = {
   action: "webhook",
   webhookUrl: "https://discord.com/api/webhooks/1/token",
   note: "",
+  viewers: [],
 };
 
 function connection(overrides: Partial<TrackedConnection>): TrackedConnection {

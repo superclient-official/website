@@ -24,10 +24,11 @@ import {
   TriangleAlert,
   Users,
 } from "lucide-react";
-import type {
-  SiteConfig,
-  TrackedServer,
-  TrackedServerAction,
+import {
+  MAX_SERVER_VIEWERS,
+  type SiteConfig,
+  type TrackedServer,
+  type TrackedServerAction,
 } from "@/lib/config-schema";
 import {
   connectionGroupKey,
@@ -59,6 +60,7 @@ type ServerDraft = {
   action: TrackedServerAction;
   webhookUrl: string;
   note: string;
+  viewers: string;
 };
 
 type Status = { kind: "idle" | "saved" | "error"; message: string };
@@ -95,11 +97,19 @@ function toDraft(server: TrackedServer): ServerDraft {
     action: server.action,
     webhookUrl: server.webhookUrl,
     note: server.note,
+    viewers: server.viewers.join(", "),
   };
 }
 
 function emptyDraft(): ServerDraft {
-  return { id: newId(), host: "", port: "", action: "none", webhookUrl: "", note: "" };
+  return { id: newId(), host: "", port: "", action: "none", webhookUrl: "", note: "", viewers: "" };
+}
+
+function parseViewerIds(value: string): string[] {
+  return value
+    .split(/[\s,]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
 }
 
 function formatUtc(seconds: number): string {
@@ -280,6 +290,7 @@ export function AdminPanel({
         action: server.action,
         webhookUrl: server.action === "webhook" ? server.webhookUrl : "",
         note: server.note,
+        viewers: parseViewerIds(server.viewers),
       })),
     };
 
@@ -767,6 +778,24 @@ export function AdminPanel({
                                 maxLength={120}
                                 autoComplete="off"
                               />
+                            </label>
+
+                            <label className="admin-field mt-3">
+                              <span className="admin-label">History viewers (optional)</span>
+                              <textarea
+                                className="admin-input min-h-[4.5rem] resize-y font-mono text-[0.78rem]"
+                                value={server.viewers}
+                                onChange={(event) => updateServer(server.id, { viewers: event.target.value })}
+                                placeholder="Discord user IDs, separated by commas or new lines"
+                                spellCheck={false}
+                                autoComplete="off"
+                                rows={2}
+                              />
+                              <span className="admin-hint">
+                                Discord user IDs allowed to see this server&apos;s connection history in their
+                                dashboard. Users can find their ID under Dashboard → Overview. Up to{" "}
+                                {MAX_SERVER_VIEWERS} users per server; admins can always see every server.
+                              </span>
                             </label>
                           </div>
                         ))}

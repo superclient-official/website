@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   }
 
   const state = randomBytes(32).toString("base64url");
-  const next = safeNextPath(request.nextUrl.searchParams.get("next"), "/admin");
+  const next = safeNextPath(request.nextUrl.searchParams.get("next"), "/dashboard");
   const authorizeUrl = buildAuthorizeUrl({
     clientId: config.clientId,
     redirectUri: getDiscordRedirectUri(request),

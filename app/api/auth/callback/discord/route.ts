@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
     return loginError(origin, "state");
   }
 
-  const next = safeNextPath(request.cookies.get(OAUTH_NEXT_COOKIE)?.value, "/admin");
+  const next = safeNextPath(request.cookies.get(OAUTH_NEXT_COOKIE)?.value, "/dashboard");
 
   try {
     const accessToken = await exchangeCode({

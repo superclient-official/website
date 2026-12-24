@@ -29,7 +29,7 @@ const errorMessages: Record<string, string> = {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const rawNext = typeof params.next === "string" ? params.next : undefined;
-  const next = safeNextPath(rawNext, "/admin");
+  const next = safeNextPath(rawNext, "/dashboard");
   const errorCode = typeof params.error === "string" ? params.error : "";
   const errorMessage = errorCode ? errorMessages[errorCode] ?? errorMessages.discord : "";
 
@@ -74,9 +74,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     Sign in with Discord
                   </h1>
                   <p className="mx-auto mt-3 max-w-sm text-[0.93rem] leading-[1.7] text-[#9aa8c5]">
-                    This sign-in is for authorized team members. Regular players don&apos;t need an
-                    account to use the client. If you aren&apos;t sure whether you need this, you
-                    probably don&apos;t.
+                    Sign in with Discord to open your dashboard: link Minecraft accounts, see your
+                    server history on tracked servers, and manage your keys.
                   </p>
                 </div>
 
@@ -140,11 +139,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
 
         <p className="mx-auto mt-6 max-w-md text-center text-xs leading-relaxed text-[#6f7d9b]">
-          Trouble signing in? Make sure you&apos;ve joined the{" "}
+          Trouble signing in? Join the{" "}
           <a href={site.discord} target="_blank" rel="noreferrer" className="text-[#4fc3f7] underline decoration-[rgba(79,195,247,0.35)] underline-offset-2 hover:text-white">
             SuperClient Discord
           </a>{" "}
-          and that your access has been assigned.
+          and try again. Admin panel access still requires the configured admin role.
         </p>
       </div>
     </section>
@@ -160,7 +159,7 @@ function SignedInPanel({
   next: string;
   roleLabel: string;
 }) {
-  const destination = next.startsWith("/admin") ? next : "/admin";
+  const destination = next;
 
   return (
     <div className="mt-6">
@@ -187,9 +186,9 @@ function SignedInPanel({
                   {roleLabel}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(255,23,68,0.3)] bg-[rgba(255,23,68,0.09)] px-2 py-0.5 text-[0.68rem] font-semibold text-[#ff9caf]">
-                  <ShieldAlert size={12} aria-hidden="true" />
-                  No access
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(79,195,247,0.3)] bg-[rgba(79,195,247,0.1)] px-2 py-0.5 text-[0.68rem] font-semibold text-[#9fdcff]">
+                  <LayoutDashboard size={12} aria-hidden="true" />
+                  Dashboard
                 </span>
               )}
             </p>
@@ -197,36 +196,22 @@ function SignedInPanel({
         </div>
       </div>
 
-      {session.isAdmin ? (
-        <>
-          <p className="mt-5 text-center text-sm leading-relaxed text-[#9fadca]">
-            You&apos;re signed in and your Discord role matches.
-          </p>
-          <Link href={destination} className="btn btn-primary mt-4 w-full">
-            <LayoutDashboard size={17} aria-hidden="true" />
-            Continue
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </>
-      ) : (
-        <>
-          <div className="mt-5 rounded-xl border border-[rgba(255,23,68,0.28)] bg-[rgba(255,23,68,0.08)] p-3.5 text-left">
-            <p className="text-sm font-semibold text-[#ffc2cc]">You&apos;re signed in, but access isn&apos;t enabled</p>
-            <p className="mt-1.5 text-[0.83rem] leading-relaxed text-[#d9a2ad]">
-              This Discord account doesn&apos;t hold the <strong className="font-semibold text-white">{roleLabel}</strong>{" "}
-              role in the SuperClient server{session.inGuild ? "" : ", or it isn't a member of that server"}.
-              Ask a team maintainer to assign the role, then sign in again.
-            </p>
-          </div>
-          <a
-            href={`/api/auth/login?next=${encodeURIComponent(next)}`}
-            className="btn btn-discord mt-4 w-full"
-          >
-            <DiscordIcon className="text-lg" />
-            Try another Discord account
-          </a>
-        </>
-      )}
+      <p className="mt-5 text-center text-sm leading-relaxed text-[#9fadca]">
+        You&apos;re signed in. Continue to your dashboard.
+      </p>
+      <Link href={destination} className="btn btn-primary mt-4 w-full">
+        <LayoutDashboard size={17} aria-hidden="true" />
+        Continue
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+
+      <a
+        href={`/api/auth/login?next=${encodeURIComponent(next)}`}
+        className="btn btn-ghost mt-3 w-full"
+      >
+        <DiscordIcon className="text-lg" />
+        Switch Discord account
+      </a>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <Link href="/" className="btn btn-ghost w-full">
