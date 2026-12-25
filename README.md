@@ -18,7 +18,7 @@ Live target: `https://www.superclient.org`
 - **Module catalog** — all 35 modules with their real descriptions, filterable by category (Movement 15, Combat 1, Visual 5, Utility 14) and searchable by name/description.
 - **Documentation** (`/docs`) — overlay, modules, settings, Discord presence, add-on API.
 - **Discord OAuth login** — custom OAuth 2 flow, no NextAuth. Any Discord user in the configured SuperClient server can sign in and open their dashboard; the admin panel additionally requires an admin role.
-- **User dashboard** (`/dashboard`) — signed-in users get a sidebar with **Overview**, **Server history**, **Minecraft accounts**, **Access keys** (Coming soon) and **API keys** (Coming soon). They can link one or more Minecraft accounts to their Discord account with a one-time code (`/superclient link <code>` in Minecraft), see joins made by their linked accounts on tracked servers, and view full per-server connection history for tracked servers an admin has granted them.
+- **User dashboard** (`/dashboard`) — signed-in users get a sidebar with **Overview**, **Your server history**, **Minecraft accounts**, **Access keys** (Coming soon) and **API keys** (Coming soon). Users who have been granted viewer access to at least one tracked server (or are admins) also get a **Shared servers** tab. They can link one or more Minecraft accounts to their Discord account with a one-time code (`/superclient link <code>` in Minecraft), see joins made by their linked accounts on tracked servers, and view full per-server connection history for tracked servers an admin has granted them.
 - **Unlisted admin area** (`/admin`) — only for members of the configured SuperClient Discord server holding at least one configured admin role. Everyone else gets a clear access-denied page. `/admin` is never linked from public pages, listed in `robots.txt` or the sitemap, or indexed (it sends `noindex` metadata and `X-Robots-Tag` headers); `/login` and `/dashboard` are also `noindex`. The panel shows session details and lets admins edit the client version, module amount, category amount and the tracked-servers list (including per-server history viewers). Those edits persist in MongoDB and drive the public site plus the `/api/config` / `/api/client/join` endpoints used by the Minecraft client.
 - **Legal pages** — `/privacy`, `/terms`, custom 404.
 
@@ -153,10 +153,10 @@ Link rules:
 - One Discord account can link multiple Minecraft accounts (up to 10). Unlink individual accounts from the dashboard.
 - Link codes are single-use, expire after 10 minutes, and are stored with a TTL index in MongoDB.
 
-**Server history** on the dashboard has two parts:
+**Server history** on the dashboard is split into two separate tabs:
 
-- **Your joins** — active connections (last 7 days) whose player UUID matches one of your linked Minecraft accounts.
-- **Tracked servers you can view** — each tracked server where your Discord ID is in its `viewers` list, with that server's full connection history from the last 7 days. Admins can view every tracked server. Servers without a grant never appear.
+- **Your server history** — always shown. Active connections (last 7 days) whose player UUID matches one of your linked Minecraft accounts.
+- **Shared servers** — only shown when you have access to at least one tracked server. Lists each tracked server where your Discord ID is in its `viewers` list (admins see every tracked server), with every player's join history from the last 7 days. Servers without a grant never appear, and the tab is hidden for users with no viewer access.
 
 **Access keys** and **API keys** are placeholders and show "Coming soon".
 

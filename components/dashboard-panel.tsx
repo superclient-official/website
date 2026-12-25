@@ -31,7 +31,7 @@ import { formatServerAddress } from "@/lib/tracked";
 import { discordAvatarUrl, displayName } from "@/lib/user";
 
 type Storage = "mongodb" | "memory";
-type TabId = "overview" | "history" | "accounts" | "access-keys" | "api-keys";
+type TabId = "overview" | "history" | "shared" | "accounts" | "access-keys" | "api-keys";
 type Status = { kind: "idle" | "saved" | "error"; message: string };
 
 type DashboardPanelProps = {
@@ -135,7 +135,8 @@ export function DashboardPanel({
   const baselineSigRef = useRef<string | null>(null);
   const initialLinksKeyRef = useRef<string>("");
 
-  const [historySearch, setHistorySearch] = useState("");
+  const [ownSearch, setOwnSearch] = useState("");
+  const [sharedSearch, setSharedSearch] = useState("");
 
   useEffect(() => {
     setNowMs(Date.now());
@@ -258,35 +259,43 @@ export function DashboardPanel({
   const remainingSeconds = nowMs === null ? null : Math.max(0, session.exp - nowMs / 1000);
   const expired = remainingSeconds !== null && remainingSeconds <= 0;
 
-  const search = historySearch.trim().toLowerCase();
+  const ownQuery = ownSearch.trim().toLowerCase();
   const filteredOwn = useMemo(() => {
-    if (!search) return history.ownConnections;
+    if (!ownQuery) return history.ownConnections;
     return history.ownConnections.filter(
       (connection) =>
-        connection.playerName.toLowerCase().includes(search) ||
-        connection.host.toLowerCase().includes(search) ||
-        connection.playerUuid.toLowerCase().includes(search),
+        connection.playerName.toLowerCase().includes(ownQuery) ||
+        connection.host.toLowerCase().includes(ownQuery) ||
+        connection.playerUuid.toLowerCase().includes(ownQuery),
     );
-  }, [history.ownConnections, search]);
+  }, [history.ownConnections, ownQuery]);
 
+  const sharedQuery = sharedSearch.trim().toLowerCase();
   const filteredShared = useMemo(() => {
-    if (!search) return history.sharedServers;
+    if (!sharedQuery) return history.sharedServers;
     return history.sharedServers
       .map((entry) => ({
         server: entry.server,
         connections: entry.connections.filter(
           (connection) =>
-            connection.playerName.toLowerCase().includes(search) ||
-            connection.playerUuid.toLowerCase().includes(search) ||
-            connection.host.toLowerCase().includes(search),
+            connection.playerName.toLowerCase().includes(sharedQuery) ||
+            connection.playerUuid.toLowerCase().includes(sharedQuery) ||
+            connection.host.toLowerCase().includes(sharedQuery),
         ),
       }))
       .filter(
         (entry) =>
           entry.connections.length > 0 ||
-          entry.server.host.includes(search),
+          entry.server.host.includes(sharedQuery) ||
+          entry.server.note.toLowerCase().includes(sharedQuery),
       );
-  }, [history.sharedServers, search]);
+  }, [history.sharedServers, sharedQuery]);
+
+  const hasSharedAccess = history.sharedServers.length > 0;
+
+  useEffect(() => {
+    if (activeTab === "shared" && !hasSharedAccess) setActiveTab("overview");
+  }, [activeTab, hasSharedAccess]);
 
   const connectedAccountsWithJoins = useMemo(() => {
     const uuids = new Set<string>();
@@ -296,7 +305,17 @@ export function DashboardPanel({
 
   const tabs: Array<{ id: TabId; label: string; icon: typeof LayoutDashboard; badge?: string }> = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "history", label: "Server history", icon: Activity, badge: String(history.ownConnections.length) },
+    { id: "history", label: "Your server history", icon: Activity, badge: String(history.ownConnections.length) },
+    ...(hasSharedAccess
+      ? [
+          {
+            id: "shared" as const,
+            label: "Shared servers",
+            icon: Users,
+            badge: String(history.sharedServers.length),
+          },
+        ]
+      : []),
     { id: "accounts", label: "Minecraft accounts", icon: Gamepad2, badge: String(links.length) },
     { id: "access-keys", label: "Access keys", icon: KeyRound },
     { id: "api-keys", label: "API keys", icon: Code },
@@ -465,22 +484,24 @@ export function DashboardPanel({
                     </p>
                     <p className="mt-2 text-xs text-[#8593b0]">View server history →</p>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => selectTab("history")}
-                    className="card p-5 text-left transition hover:border-[rgba(79,195,247,0.45)]"
-                  >
-                    <span className="icon-tile">
-                      <Users size={18} aria-hidden="true" />
-                    </span>
-                    <p className="mt-3 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-[#7f8eac]">
-                      Tracked servers you can view
-                    </p>
-                    <p className="mt-1.5 font-display text-3xl font-bold leading-none text-white">
-                      {history.sharedServers.length}
-                    </p>
-                    <p className="mt-2 text-xs text-[#8593b0]">Connection history →</p>
-                  </button>
+                  {hasSharedAccess ? (
+                    <button
+                      type="button"
+                      onClick={() => selectTab("shared")}
+                      className="card p-5 text-left transition hover:border-[rgba(79,195,247,0.45)]"
+                    >
+                      <span className="icon-tile">
+                        <Users size={18} aria-hidden="true" />
+                      </span>
+                      <p className="mt-3 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-[#7f8eac]">
+                        Shared tracked servers
+                      </p>
+                      <p className="mt-1.5 font-display text-3xl font-bold leading-none text-white">
+                        {history.sharedServers.length}
+                      </p>
+                      <p className="mt-2 text-xs text-[#8593b0]">Other players&apos; joins →</p>
+                    </button>
+                  ) : null}
                   <div className="card p-5">
                     <span className="icon-tile">
                       <KeyRound size={18} aria-hidden="true" />
@@ -580,7 +601,7 @@ export function DashboardPanel({
               </div>
             ) : null}
 
-            {/* Server history ------------------------------------------ */}
+            {/* Your server history ------------------------------------- */}
             {activeTab === "history" ? (
               <div
                 id="dashboard-panel-history"
@@ -591,13 +612,14 @@ export function DashboardPanel({
                 <article className="card p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="eyebrow">Server history</p>
+                      <p className="eyebrow">Your server history</p>
                       <h2 className="mt-3 font-display text-xl font-semibold text-white">
-                        Tracked-server joins, last 7 days
+                        Your joins on tracked servers, last 7 days
                       </h2>
                       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#8f9dba]">
-                        Joins are kept for 7 days and then removed automatically. Cancelled connections
-                        never join, so they are not listed.
+                        Only joins by the Minecraft accounts linked to your Discord account are listed
+                        here. Joins are kept for 7 days and then removed automatically. Cancelled
+                        connections never join, so they are not listed.
                       </p>
                     </div>
                     <span className="icon-tile">
@@ -626,7 +648,7 @@ export function DashboardPanel({
 
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <label className="relative w-full min-w-0 sm:w-auto sm:max-w-xs sm:flex-1">
-                      <span className="sr-only">Search server history</span>
+                      <span className="sr-only">Search your server history</span>
                       <Search
                         size={14}
                         aria-hidden="true"
@@ -634,9 +656,9 @@ export function DashboardPanel({
                       />
                       <input
                         className="admin-input admin-input-search"
-                        value={historySearch}
-                        onChange={(event) => setHistorySearch(event.target.value)}
-                        placeholder="Search player or server"
+                        value={ownSearch}
+                        onChange={(event) => setOwnSearch(event.target.value)}
+                        placeholder="Search your joins"
                         spellCheck={false}
                         autoComplete="off"
                       />
@@ -703,16 +725,29 @@ export function DashboardPanel({
                   )}
                 </article>
 
+              </div>
+            ) : null}
+
+            {/* Shared servers (viewer access only) --------------------- */}
+            {activeTab === "shared" && hasSharedAccess ? (
+              <div
+                id="dashboard-panel-shared"
+                role="tabpanel"
+                aria-labelledby="dashboard-tab-shared"
+                className="space-y-6"
+              >
                 <article className="card p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="eyebrow">Shared with you</p>
                       <h2 className="mt-3 font-display text-xl font-semibold text-white">
-                        Tracked servers you can view
+                        Other players on tracked servers you can view
                       </h2>
                       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#8f9dba]">
-                        Admins can add your Discord user ID to a tracked server. Servers you have access
-                        to show their full connection history from the last 7 days.
+                        An admin shared these tracked servers with your Discord account
+                        {session.isAdmin ? " (as an admin you can view every tracked server)" : ""}. The
+                        history below is every player&apos;s join on those servers — not just your linked
+                        Minecraft accounts, which are listed under Your server history.
                       </p>
                     </div>
                     <span className="icon-tile">
@@ -720,20 +755,75 @@ export function DashboardPanel({
                     </span>
                   </div>
 
-                  {history.sharedServers.length === 0 ? (
-                    <div className="mt-5 rounded-2xl border border-dashed border-[rgba(79,195,247,0.2)] bg-[rgba(8,8,25,0.5)] px-6 py-9 text-center">
-                      <Users size={26} aria-hidden="true" className="mx-auto text-[#4fc3f7]" />
-                      <p className="mt-3 font-display text-lg font-semibold text-white">No shared tracked servers yet</p>
-                      <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-[#8d9bb8]">
-                        Ask an admin to add your Discord user ID to a tracked server&apos;s viewer list.
-                        Your ID is{" "}
-                        <code className="break-all font-mono text-[0.86em] text-[#bfeaff]">{session.id}</code>.
+                  {connectionsError ? (
+                    <p
+                      className="mt-4 flex items-start gap-2 rounded-xl border border-[rgba(255,23,68,0.28)] bg-[rgba(255,23,68,0.08)] px-3.5 py-3 text-xs leading-relaxed text-[#ffb3c0]"
+                      role="alert"
+                    >
+                      <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 flex-none" />
+                      <span>{connectionsError}</span>
+                    </p>
+                  ) : null}
+                  {connectionsStorage === "memory" ? (
+                    <p className="mt-4 flex items-start gap-2 rounded-xl border border-[rgba(255,193,7,0.25)] bg-[rgba(255,193,7,0.07)] px-3.5 py-3 text-xs leading-relaxed text-[#ffe0a3]">
+                      <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 flex-none" />
+                      <span>
+                        MongoDB is not configured on this deployment, so connection history is temporary
+                        and uses in-memory data.
+                      </span>
+                    </p>
+                  ) : null}
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <label className="relative w-full min-w-0 sm:w-auto sm:max-w-xs sm:flex-1">
+                      <span className="sr-only">Search shared server history</span>
+                      <Search
+                        size={14}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7f8dab]"
+                      />
+                      <input
+                        className="admin-input admin-input-search"
+                        value={sharedSearch}
+                        onChange={(event) => setSharedSearch(event.target.value)}
+                        placeholder="Search server, player or note"
+                        spellCheck={false}
+                        autoComplete="off"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => router.refresh()}
+                    >
+                      <RefreshCw size={14} aria-hidden="true" />
+                      Refresh history
+                    </button>
+                  </div>
+                </article>
+
+                <article className="card p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="eyebrow">Tracked servers you can view</p>
+                      <h2 className="mt-3 font-display text-xl font-semibold text-white">
+                        {history.sharedServers.length} shared server
+                        {history.sharedServers.length === 1 ? "" : "s"}
+                      </h2>
+                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#8f9dba]">
+                        Full connection history from the last 7 days for each server you have access
+                        to.
                       </p>
                     </div>
-                  ) : filteredShared.length === 0 ? (
+                    <span className="icon-tile">
+                      <Users size={19} aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  {filteredShared.length === 0 ? (
                     <EmptyConnections
                       title="No servers match your search"
-                      body="Try a different server host or clear the search."
+                      body="Try a different server host, player name or clear the search."
                     />
                   ) : (
                     <div className="mt-5 space-y-4">
